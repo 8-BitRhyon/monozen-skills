@@ -4,7 +4,7 @@ import { defineHexConfig, type HandlerContext } from "@hex/commands";
 // 1. FILLER-WORD & DISFLUENCY STRIPPING ENGINE
 // ============================================================================
 
-const BACKTRACK_TRIGGER_REGEX = /(?:scratch that|wait no|no wait|or rather|actually (?:wait )?no)/i;
+const BACKTRACK_TRIGGER_REGEX = /\bscratch that\b/i;
 
 /**
  * Removes speech disfluencies, filler words, stutters, and mid-sentence
@@ -18,30 +18,31 @@ export function stripDisfluencies(text: string): string {
   // Fast trigger pre-check avoids O(N^2) catastrophic backtracking on long text
   if (BACKTRACK_TRIGGER_REGEX.test(s)) {
     // Leading trigger at utterance beginning (DISF-05)
-    s = s.replace(/^(?:actually\s+wait\s+no|actually\s+no|wait\s+no|no\s+wait|scratch\s+that|or\s+rather)\s*,?\s*/i, "");
+    s = s.replace(/^scratch\s+that\s*[,.]\s*/i, "");
 
     // Mid-sentence clause backtracking
     s = s.replace(
-      /(\b(?:we need to|we need|let us|lets|I want to|please|I will)\s+)?(?:[^\n,.;!?]+?)\s*,?\s*\b(?:actually\s+wait\s+no|actually\s+no|wait\s+no|no\s+wait|scratch\s+that|or\s+rather)\s*,?\s*(.+?)(?=[.,;!?]|$)/gi,
+      /(\b(?:we need to|we need|let us|lets|I want to|please|I will)\s+)?(?:[^\n,.;!?]+?)\s*,\s*scratch\s+that\s*,?\s*(.+?)(?=[.,;!?]|$)/gi,
       (_match, prefix, replacement) => (prefix || "") + replacement
     );
   }
 
   // Standalone filler/correction markers (only when flanked by pauses/punctuation)
-  s = s.replace(/(?:^|[,\s]+)I mean(?=[,\s]|$)/gi, " ");
+  s = s.replace(/(?:^|([.!?]\s+)|,\s*)I mean,\s*/gi, (_m, stop) => stop || " ");
 
   // 2. Vocal fillers (um, uh, er, ah, you know, sort of, kind of)
-  s = s.replace(/\b(um|uh|er|ah|you know|sort of|kind of)\b/gi, "");
+  s = s.replace(/\b(?:um+|uh+|ah)\b/gi, "").replace(/\ber\b/g, "");
+  s = s.replace(/,\s*(?:you know|sort of|kind of)\s*,\s*/gi, " ");
 
   // 3. Conversational "like" filler (preserving grammatical verbs like "like programming", "users like fast apps")
   s = s.replace(/,\s*like\s*,/gi, ", ");
-  s = s.replace(/\blike,\s*/gi, "");
+  s = s.replace(/(^|[.!?]\s+)like,\s*/gi, "$1");
   s = s.replace(/\b(?:um|uh)\s+like\b/gi, "");
-  s = s.replace(/\blike\s+(?=(?:super|totally|literally|basically|really|pretty|sort of|kind of)\b)/gi, "");
-  s = s.replace(/\band\s+like\s+/gi, "and ");
+  s = s.replace(/\b(is|was|are|were|it's|that's)\s+like\s+(?=(?:super|totally|literally|basically|really|pretty)\b)/gi, "$1 ");
+  s = s.replace(/\band\s+like,\s*/gi, "and ");
 
   // 4. Stutters / immediate word duplication (collapses multiple repetitions e.g. "the the the" -> "the")
-  s = s.replace(/\b(\w+)(?:\s+\1\b)+/gi, "$1");
+  s = s.replace(/\b(?!(?:that|had|very|really|no)\b)([a-z']+)(?:\s+\1\b)+/gi, "$1");
 
   // 5. Cleanup orphan punctuation from stripped fillers and pauses
   s = s.replace(/\s+,/g, ",");
@@ -173,12 +174,13 @@ const SPOKEN_NUM_WORDS: Readonly<Record<string, string>> = {
  * Example: "plus equals five" -> "+= 5"
  * Example: "fat arrow" -> "=>"
  */
-export function expandSymbolsAndOperators(text: string): string {
+export function expandSymbolsAndOperators(text: string, operators = true): string {
   let s = text;
 
+  if (operators) {
   // Arrows
-  s = s.replace(/\b(?:fat arrow|arrow function)\b/gi, "=>");
-  s = s.replace(/\b(?:thin arrow|right arrow)\b/gi, "->");
+  s = s.replace(/\bfat arrow\b|(?<!\b(?:the|a|an|this|that|each|every)\s+)\barrow function\b/gi, "=>");
+  s = s.replace(/\bthin arrow\b|(?<!\b(?:the|a|left|and|or)\s+)\bright arrow\b(?!\s+(?:key|button|icon))/gi, "->");
 
   // Compound assignment operators
   s = s.replace(/\bplus equals\b/gi, "+=");
@@ -201,14 +203,16 @@ export function expandSymbolsAndOperators(text: string): string {
   s = s.replace(/\b(?:nullish coalescing|question mark question mark)\b/gi, "??");
   s = s.replace(/\b(?:optional chaining|question dot)\b/gi, "?.");
 
+  }
+
   // Technical symbols & units
   s = s.replace(/\bplus or minus\b/gi, "±");
   s = s.replace(
-    /\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+dollars?\b/gi,
+    /(?<!\b(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|a|and|point|few|several|half)[\s.,-]+)\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+dollars?\b/gi,
     (_, num) => `$${SPOKEN_NUM_WORDS[num.toLowerCase()] || num}`
   );
   s = s.replace(
-    /\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+cents?\b/gi,
+    /(?<!\b(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|a|and|point|few|several|half)[\s.,-]+)\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+cents?\b/gi,
     (_, num) => `${SPOKEN_NUM_WORDS[num.toLowerCase()] || num}¢`
   );
   s = s.replace(/\b(\d+)\s+percent\b/gi, "$1%");
@@ -225,6 +229,12 @@ export function expandSymbolsAndOperators(text: string): string {
 // ============================================================================
 // 3.5 EMAIL ADDRESS NORMALIZATION
 // ============================================================================
+
+// One command on its own, not a sentence about the tool ("Docker is great.")
+const CLI_COMMAND = new RegExp(
+  "^\\s*(?:git|herdr|npm|npx|pnpm|yarn|bun|cargo|docker|kubectl|brew|winget|cd|ls|curl|python3?|grep|killall|mv|cp|rm|chmod|chown)\\b(?!\\s+(?:is|was|are|were|has|had|can|will|would|should|keeps|and|or)\\b)(?![\\s\\S]*[.!?]\\s+\\S)",
+  "i"
+);
 
 const EMAIL_PROVIDERS =
   "gmail|googlemail|outlook|hotmail|live|icloud|me|mac|yahoo|proton|protonmail|hey|fastmail|zoho";
@@ -265,53 +275,31 @@ export function normalizeEmailAddresses(text: string): string {
  * and statements with question tag endings, while stripping accidental trailing periods from CLI commands.
  */
 export function recoverInterrogativePunctuation(text: string): string {
-  // If utterance is a CLI command (e.g. git, herdr, npm, cargo, docker), strip accidental trailing period
-  if (/^\s*(?:git|herdr|npm|pnpm|yarn|bun|cargo|docker|kubectl|brew|cd|ls|cat|curl|python3?|node|grep|find|code|open|make|ps|kill|killall|mv|cp|rm|chmod|chown)\b/i.test(text)) {
-    return text.replace(/[.]+$/, "");
-  }
+  if (CLI_COMMAND.test(text)) return text.replace(/[.]+$/, "");
 
-  const questionStarters = new RegExp(
-    "^\\s*(?:" +
-    // 5W1H
-    "who|what|where|when|why|how|which|whose|whom|" +
-    // Auxiliaries / Modals
-    "is|are|am|was|were|" +
-    "do|does|did|" +
-    "can|could|would|should|will|shall|may|might|" +
-    // Perfect auxiliaries with pronoun/subject
-    "have\\s+(?:you|we|they|I)|has\\s+(?:he|she|it|anyone|someone|everybody|this)" +
-    ")\\b",
+  const LEAD = "^\\s*(?:(?:so|and|but|okay|ok|also|well|now|yeah|then),?\\s+)*";
+  const SUBJECT = "(?:I|you|we|they|he|she|it|this|that|these|those|there|the|my|your|our|their|his|her|its|anyone|someone|everyone)";
+  // "Can you", "is it", "do you": a question even if it ends in a period. "Do it" and "Have it ready" are not.
+  const clearQuestion = new RegExp(
+    LEAD + "(?:(?:is|are|am|was|were|does|did|can|could|would|should|will|shall|may|has|isn't|aren't|wasn't|doesn't|didn't|can't|couldn't|won't|wouldn't|shouldn't)\\s+" + SUBJECT + "|(?:do|don't|have|haven't)\\s+(?:you|we|they|I))\\b",
     "i"
   );
-
-  const questionTagEndings = new RegExp(
-    ",?\\s*(?:right|correct|isn't\\s+it|aren't\\s+we|don't\\s+you|won't\\s+it|doesn't\\s+it)[.!]?$",
+  // "What is", "how do", "what kind of updates do": only when nothing ends the sentence yet.
+  const likelyQuestion = new RegExp(
+    LEAD + "(?:what|where|when|why|how|who|whose|which(?!\\s+(?:is|was|are|were)\\b))(?:\\s+(?:kind|sort|type)\\s+of)?(?:\\s+(?!(?:I|you|we|they|he|she|it|this|that)\\b)\\w+)?\\s+(?:is|are|was|were|do|does|did|can|could|would|should|will|has|have)\\b",
     "i"
   );
+  const questionTag = /,\s*(?:right|correct)$|,?\s*\b(?:isn't\s+it|aren't\s+we|don't\s+you|won't\s+it|doesn't\s+it)$/i;
 
-  // Process line by line so newlines and markdown list structures are completely untouched
-  const lines = text.split("\n");
-  const processedLines = lines.map((line) => {
-    // If it's a markdown list item or empty line, don't modify structure
-    if (!line.trim() || line.trim().startsWith("- ") || /^\d+\.\s+/.test(line.trim())) {
-      return line;
-    }
-
-    return line.replace(/(?:^|(?<=[.!?])\s+)(.+?)([.!?]|$)(?=\s+|$)/g, (fullMatch, body, punct) => {
-      const trimmed = body.trim();
-      const isInterrogative = questionStarters.test(trimmed) || questionTagEndings.test(trimmed);
-      if (isInterrogative) {
-        if (punct === "." || punct === "!") {
-          return fullMatch.replace(/[.!]$/, "?");
-        } else if (!punct.includes("?")) {
-          return fullMatch + "?";
-        }
-      }
-      return fullMatch;
+  return text.split("\n").map((line) => {
+    if (!line.trim() || line.trim().startsWith("- ") || /^\d+\.\s+/.test(line.trim())) return line;
+    return line.replace(/(?:^|(?<=[.!?])\s+)(.+?)([.!?]|$)(?=\s+|$)/g, (full, body, punct) => {
+      const s = body.trim();
+      const ask = clearQuestion.test(s) || questionTag.test(s) || (!punct && likelyQuestion.test(s));
+      if (!ask || punct === "?") return full;
+      return punct ? full.replace(/[.!]$/, "?") : full + "?";
     });
-  });
-
-  return processedLines.join("\n");
+  }).join("\n");
 }
 
 /**
@@ -325,73 +313,42 @@ export function recoverInterrogativePunctuation(text: string): string {
 export function sanitizeAndPlaceCommas(text: string): string {
   let s = text;
 
-  // 1. Strip acoustic pause commas after determiners, articles, and possessives
-  s = s.replace(
-    /\b(the|a|an|this|that|these|those|my|your|his|her|its|our|their|some|any|each|every|all|both|neither|either|many|much|few),\s+/gi,
-    "$1 "
-  );
+  // A comma stays when it ends an opening clause ("When I restart, the dock...") or sits in a list ("build, test, and ship").
+  const dropPauseComma = (pattern: RegExp) => {
+    s = s.replace(pattern, (match: string, word: string, ...rest: any[]) => {
+      const offset: number = rest[0];
+      const whole: string = rest[1];
+      const before = whole.slice(0, offset).split(/[.!?]\s|\n/).pop() || "";
+      const after = whole.slice(offset + match.length).split(/[.!?](?:\s|$)|\n/)[0] || "";
+      const opensClause = /\b(?:when|whenever|if|after|before|once|while|since|because|although|though|unless|until|as|where|wherever|what|whatever|how|that|which|who)\b[^,]*$/i.test(before);
+      return opensClause || after.includes(",") ? match : word + " ";
+    });
+  };
+  const NEXT = "(?!(?:right|correct|then|but|and|or|so|not|no|yes|yet|though|because|which|who|please|thanks|too|however|therefore|meanwhile|moreover|furthermore|in fact|of course)\\b)";
+  dropPauseComma(new RegExp("\\b(the|a|an|my|your|our|their|its|every),\\s+" + NEXT, "gi"));
+  dropPauseComma(new RegExp("\\b(with|at|to|from|for|of|into|during|between|upon|onto),\\s+" + NEXT, "gi"));
+  dropPauseComma(new RegExp("\\b(can|could|would|should|will|shall|may|might|must|is|are|am|was|were|be|been|being),\\s+" + NEXT, "gi"));
+  dropPauseComma(new RegExp("\\b(test|check|verify|run|build|find|see|show|ensure|know|notice|want|need|get|make|take|give|send|look|watch|ask|tell|call|fix|clean|open|close|type|print|log|push|pull|commit|deploy|start|stop|restart|kill|have|has|had),\\s+" + NEXT, "gi"));
+  dropPauseComma(new RegExp("\\b(because|and|but|or|so|if|whether|although|unless|until|while),\\s+" + NEXT, "gi"));
 
-  // 2. Strip acoustic pause commas after prepositions
+  // Comma before a reason or contrast, but not in "just because" or "mostly due to the fact that".
   s = s.replace(
-    /\b(with|in|on|at|to|from|for|of|by|about|into|through|during|above|below|between|under|across|along|behind|without|within|upon|onto),\s+(?!(?:however|therefore|meanwhile)\b)/gi,
-    "$1 "
-  );
-
-  // 3. Strip acoustic pause commas after modals and auxiliary verbs
-  s = s.replace(
-    /\b(can|could|would|should|will|shall|may|might|must|is|are|am|was|were|be|been|being),\s+/gi,
-    "$1 "
-  );
-
-  // 4. Strip acoustic pause commas after common transitive / action verbs (protecting parenthetical clauses like "as you can see")
-  s = s.replace(
-    /(?<!\b(?:as you can|as we can)\s+)\b(test|check|verify|run|build|find|see|show|ensure|know|notice|want|need|get|make|take|give|send|look|watch|ask|tell|call|fix|clean|open|close|type|print|log|push|pull|commit|deploy|start|stop|restart|kill|like|have|has|had|do|does|did),\s+(?!(?:however|therefore|moreover|furthermore|meanwhile|in fact|of course|and|or|but|so|yet)\b)/gi,
-    "$1 "
-  );
-
-  // 5. Strip acoustic pause commas immediately following subordinating / coordinating conjunctions
-  s = s.replace(
-    /\b(because|and|but|or|so|if|that|whether|as|since|although|though|unless|until|while),\s+/gi,
-    "$1 "
-  );
-
-  // 6. Insert comma before causal, contrasting, or concessive subordinating conjunctions mid-sentence
-  s = s.replace(
-    /(?<![,:;!?.-\s])\s+\b(because|due to the fact that|although|even though|even if|whereas)\b/gi,
+    /(?<![,:;!?.\-\s])(?<!\b(?:just|only|mainly|mostly|partly|largely|primarily|simply|probably|possibly|perhaps|maybe|is|it's|that's|was|not|and|but|or|even|also))\s+\b(because|due to the fact that|although|even though|even if|whereas)\b/gi,
     ", $1"
   );
 
-  // 7. Introductory discourse markers & conjunctive adverbs (2-pass loop for chained markers e.g. "Also, as you can see,")
-  const INTRO_REGEX =
-    /(^|\n+|(?<=[.!?]\s+)|(?<=,\s+)|\b(?:and|but|so)\s+)\b(by the way|as you can see|for example|for instance|in addition|furthermore|moreover|however|therefore|meanwhile|in fact|first of all|at the same time|of course|to be honest|in general|also|finally|naturally|clearly|specifically)\b(?!\s*[,:;!?])/gi;
-  let prev = "";
-  let iterations = 0;
-  do {
-    prev = s;
-    s = s.replace(INTRO_REGEX, "$1$2,");
-    iterations++;
-  } while (s !== prev && iterations < 3);
+  // Opening phrases ("By the way,") and single words ("Also,") at the start of a sentence.
+  const PHRASE = /(^|\n+|(?<=[.!?]\s+)|(?<=,\s+)|\b(?:and|but|so)\s+)\b(by the way|as you can see|for example|for instance|in addition|furthermore|moreover|first of all|at the same time|to be honest)\b(?!\s*[,.:;!?]|\s*$)/gi;
+  const WORD = /(^|\n+|(?<=[.!?]\s+))\b(also|finally|therefore|meanwhile|of course|in fact|in general)\b(?!\s*[,.:;!?]|\s*$)/gi;
+  s = s.replace(WORD, "$1$2,").replace(PHRASE, "$1$2,");
 
-  // 8. Introductory temporal & locative setting phrases: only when followed by a subject clause (NOT a direct linking verb)
-  // E.g., "This year it is..." -> "This year, it is..."
-  // But "This year is..." -> "This year is..." (preserving subject usage)
-  const VERB_FOLLOWERS =
-    "is|was|were|are|am|will|shall|has|had|have|brings|saw|marks|felt|seems|looks";
+  // Time and place openers, only when a new subject follows ("This year, it is"), so "tomorrow morning" and "currently running" stay as they are.
   s = s.replace(
-    new RegExp(
-      "(^|\\n+|(?<=[.!?]\\s+)|(?<=,\\s+))\\b(this year|last year|next year|right now|at the moment|at this point|at present|recently|currently|lately|nowadays|in the meantime|so far|to date|over time|in this case|in our case|today|yesterday|tomorrow)\\b(?!\\s*[,:;!?])(?=\\s+(?!(?:" +
-        VERB_FOLLOWERS +
-        ")\\b)[a-zA-Z0-9_]+)",
-      "gi"
-    ),
+    /(^|\n+|(?<=[.!?]\s+)|(?<=,\s+))\b(this year|last year|next year|right now|at the moment|at this point|at present|recently|currently|lately|nowadays|in the meantime|so far|to date|over time|in this case|in our case|today|yesterday|tomorrow)\b(?=\s+(?:I|you|we|they|he|she|it|it's|I'm|I've|we're|we've|you're|they're|there|there's|this|that|the|my|your|our|everything|everyone)\b)/gi,
     "$1$2,"
   );
 
-  // 9. Clean up any accidental double commas or whitespace-comma artifacts
-  s = s.replace(/,\s*,+/g, ",");
-  s = s.replace(/\s+,/g, ",");
-
-  return s;
+  return s.replace(/,\s*,+/g, ",").replace(/\s+,/g, ",");
 }
 
 /**
@@ -402,14 +359,14 @@ export function formatPunctuationAndStructure(text: string): string {
 
   // Spoken punctuation triggers (protecting noun usages of "period")
   s = s.replace(
-    /(?<!\b(?:this|that|the|a|an|grace|time|first|second|third|trial|probationary|missing|trailing|extra|unwanted|no|without|needs|single|double)\s+)\bperiod\b|\bfull stop\b/gi,
+    /(?<!\b(?:this|that|the|a|an|grace|time|first|second|third|trial|probationary|missing|trailing|extra|unwanted|no|without|needs|single|double|long|short|whole|same|billing|warranty|free|any|every|each)\s+)\bperiod\b(?!\s+(?:of|when|where|is|was|for|in|after|before|that)\b)|\bfull stop\b/gi,
     "."
   );
-  s = s.replace(/\bcomma\b/gi, ",");
-  s = s.replace(/\bquestion mark\b/gi, "?");
-  s = s.replace(/\bexclamation (?:mark|point)\b/gi, "!");
-  s = s.replace(/\bcolon\b/gi, ":");
-  s = s.replace(/\bsemicolon\b/gi, ";");
+  s = s.replace(/(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bcomma\b/gi, ",");
+  s = s.replace(/(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bquestion mark\b/gi, "?");
+  s = s.replace(/(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bexclamation (?:mark|point)\b/gi, "!");
+  s = s.replace(/(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bcolon\b/gi, ":");
+  s = s.replace(/(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bsemicolon\b/gi, ";");
   s = s.replace(/\bopen quote\b/gi, "\"");
   s = s.replace(/\bclose quote\b/gi, "\"");
   s = s.replace(/\b(?:open paren|open parenthesis)\b/gi, "(");
@@ -418,14 +375,14 @@ export function formatPunctuationAndStructure(text: string): string {
   s = s.replace(/\bclose bracket\b/gi, "]");
   s = s.replace(/\b(?:open brace|open curly)\b/gi, "{");
   s = s.replace(/\b(?:close brace|close curly)\b/gi, "}");
-  s = s.replace(/\s*(?:new paragraph|next paragraph)\s*/gi, "\n\n");
-  s = s.replace(/\s*new line\s*/gi, "\n");
+  s = s.replace(/\s*(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\b(?:new paragraph|next paragraph)\b[,.]?\s*/gi, "\n\n");
+  s = s.replace(/\s*(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\bnew line\b[,.]?\s*/gi, "\n");
 
   // Markdown lists: preserve preceding sentence terminating punctuation ([.!?:])
-  s = s.replace(/(?:([.!?:])\s*|,\s*|(?:\n|^)\s*|\s+)\b(?:bullet point|bullet)\s+/gi, (_, punct) => {
+  s = s.replace(/(?:([.!?:])\s*|,\s*|(?:\n|^)\s*|\s+)(?<!\b(?:this|that|these|the|a|an|my|your|each|every|no|any|missing|trailing|extra|first|second|third|last|next|single|double|one|another|without|with|add|use|remove|unwanted)\s+)\b(?:bullet point|bullet)\s+/gi, (_, punct) => {
     return punct ? `${punct}\n- ` : "\n- ";
   });
-  s = s.replace(/(?:([.!?:])\s*|,\s*|(?:\n|^)\s*|\s+)\b(?:number|item)\s+(\d+)\s*[:.]?\s+/gi, (_, punct, num) => {
+  s = s.replace(/(?:([.!?:])\s*|,\s*|(?:\n|^)\s*)\b(?:number|item)\s+(\d+)\s*[:.]?\s+(?!(?:is|was|are|has|and|or)\b)/gi, (_, punct, num) => {
     return punct ? `${punct}\n${num}. ` : `\n${num}. `;
   });
 
@@ -452,9 +409,9 @@ export function formatPunctuationAndStructure(text: string): string {
   s = recoverInterrogativePunctuation(s);
 
   // Sentence and paragraph auto-capitalization (protecting CLI verbs, nullish coalescing ??, member access dot notation, and URLs at start of lines)
-  const cliVerbs = "git|herdr|npm|pnpm|yarn|bun|cargo|docker|kubectl|brew|cd|ls|cat|curl|python3?|node|grep|find|code|open|make|ps|kill|killall|mv|cp|rm|chmod|chown";
+  const cliVerbs = "git|herdr|npm|npx|pnpm|yarn|bun|cargo|docker|kubectl|brew|winget|cd|ls|curl|python3?|grep|killall|mv|cp|rm|chmod|chown";
   s = s.replace(
-    new RegExp(`(^\\s*(?!(?:${cliVerbs}|[a-zA-Z0-9_]+(?:\\.[a-zA-Z]|\\:\\/\\/|@))\\b)|\\n+(?!(?:${cliVerbs}|[a-zA-Z0-9_]+(?:\\.[a-zA-Z]|\\:\\/\\/|@))\\b)|(?<!\\?)[.!?]\\s+|- |\\d+\\.\\s+)([a-z])`, "g"),
+    new RegExp(`(^\\s*(?!(?:${cliVerbs}|[a-zA-Z0-9_]+(?:\\.[a-zA-Z]|\\:\\/\\/|@))\\b)|\\n+(?!(?:${cliVerbs}|[a-zA-Z0-9_]+(?:\\.[a-zA-Z]|\\:\\/\\/|@))\\b)|(?<!\\?)(?<!\\b(?:e\\.g|i\\.e|etc|vs))[.!?]\\s+|(?:^|\\n)- |(?:^|\\n)\\d+\\.\\s+)([a-z])`, "g"),
     (_, pre, ch) => pre + ch.toUpperCase()
   );
 
@@ -518,6 +475,7 @@ const RESERVED_CODE_KEYWORDS: ReadonlySet<string> = new Set([
  * at the start of lines and statements in code dictation.
  */
 function protectCodeKeywords(text: string): string {
+  if (!/[={};<>]|\(\)/.test(text)) return text;
   return text.replace(/(^|\n\s*|[;{}]\s*)([A-Z][a-zA-Z0-9]*)\b/g, (match, prefix, word) => {
     const lower = word.toLowerCase();
     if (RESERVED_CODE_KEYWORDS.has(lower)) {
@@ -567,7 +525,7 @@ export function closeDeclarativeStatement(text: string): string {
   // If single token, semver, or decimal
   if (s.split(/\s+/).length < 2 || /^v?\d+(?:\.\d+)+/i.test(s) || /\.\d+$/.test(s)) return text;
   // If CLI command
-  if (/^\s*(?:git|herdr|npm|pnpm|yarn|bun|cargo|docker|kubectl|brew|cd|ls|cat|curl|python3?|node|grep|find|code|open|make|ps|kill|killall|mv|cp|rm|chmod|chown)\b/i.test(s)) return text;
+  if (CLI_COMMAND.test(s)) return text;
   return text + ".";
 }
 
@@ -579,7 +537,7 @@ export function deterministicProsePolish(rawText: string, _context?: HandlerCont
   const withoutPreamble = stripLLMPreamble(rawText);
   const withoutDisfluency = stripDisfluencies(withoutPreamble);
   const withEmail = normalizeEmailAddresses(withoutDisfluency);
-  const withSymbols = expandSymbolsAndOperators(withEmail);
+  const withSymbols = expandSymbolsAndOperators(withEmail, false);
   const structured = formatPunctuationAndStructure(withSymbols);
   const cleaned = structured.replace(/\n{3,}/g, "\n\n").trim();
   return closeDeclarativeStatement(cleaned);
@@ -593,7 +551,7 @@ export function deterministicChatPolish(rawText: string, _context?: HandlerConte
   const withoutPreamble = stripLLMPreamble(rawText);
   const withoutDisfluency = stripDisfluencies(withoutPreamble);
   const withEmail = normalizeEmailAddresses(withoutDisfluency);
-  const withSymbols = expandSymbolsAndOperators(withEmail);
+  const withSymbols = expandSymbolsAndOperators(withEmail, false);
   return formatPunctuationAndStructure(withSymbols);
 }
 
