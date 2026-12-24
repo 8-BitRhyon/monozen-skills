@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows build - Interactive picture</title>
+<style>
+  :root{--bg:#0a0a0a;--panel:#121214;--tile-a:#343437;--tile-b:#1b1b1d;--line:#ffffff26;--line-soft:#ffffff14;--text:#f0f0f0;--dim:#a3a3a8;--red:#ff4d5a;
+    --sans:'Inter','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;--mono:'Cascadia Mono','JetBrains Mono',ui-monospace,Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:dark}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  header{padding:56px 0 28px}
+  h1{font-size:clamp(2rem,4.6vw,3.25rem);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+  header p{margin-top:14px;color:var(--dim);max-width:62ch;font-size:1.05rem}
+  h2{font-size:1.5rem;font-weight:650;letter-spacing:-.02em}
+  .sub{color:var(--dim);margin-top:6px;max-width:65ch}
+  section{padding:44px 0}
+  code{font-family:var(--mono);font-size:.86em;color:#dcdce0;overflow-wrap:anywhere}
+
+  /* The picture. --u is one pixel of a 1280-wide screen, so everything scales together. */
+  .show{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  .screen{container-type:inline-size;border-radius:16px;border:1px solid var(--line);background:#050505;overflow:hidden;position:relative;aspect-ratio:16/10}
+  .stage{--u:calc(100cqw / 1280);position:absolute;inset:0;overflow:hidden}
+  #fuji{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  .track{position:absolute;left:0;top:0;height:100%;width:400%;display:flex;transition:transform .46s cubic-bezier(.2,.8,.2,1)}
+  .space{position:relative;width:25%;height:100%}
+  .win{position:absolute;left:0;right:0;top:0;bottom:calc(68*var(--u));background:#141416;display:flex;flex-direction:column;border-bottom:1px solid var(--line-soft)}
+  .bar{height:calc(34*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));padding:0 calc(14*var(--u));font-size:calc(13*var(--u));color:#c9c9ce;background:#1b1b1e;flex:none}
+  .bar i{margin-left:auto;display:flex;gap:calc(20*var(--u))}
+  .bar i b{width:calc(10*var(--u));height:calc(10*var(--u));border:calc(1.4*var(--u)) solid #8d8d93;border-radius:calc(2*var(--u))}
+  .bar i b:first-child{height:0;border-width:calc(1.4*var(--u)) 0 0;align-self:center;border-radius:0}
+  .bar i b:last-child{border-radius:50%;border-color:var(--red)}
+  .body{flex:1;display:flex;min-height:0}
+  .side{width:22%;background:#101012;padding:calc(18*var(--u));display:grid;gap:calc(12*var(--u));align-content:start}
+  .main{flex:1;padding:calc(34*var(--u)) calc(44*var(--u));display:grid;gap:calc(16*var(--u));align-content:start}
+  .ln{height:calc(11*var(--u));border-radius:calc(6*var(--u));background:#ffffff1c}
+  .ln.t{height:calc(26*var(--u));background:#ffffff38}.ln.r{background:#ff4d5a99}
+  .ask{margin-top:calc(150*var(--u));border:1px solid var(--line);border-radius:calc(18*var(--u));padding:calc(18*var(--u)) calc(22*var(--u));font-size:calc(15*var(--u));color:#b9b9bf;display:flex;align-items:center;gap:calc(10*var(--u))}
+  .ask::before{content:"";width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:var(--red)}
+  .part{position:absolute;display:block;border-radius:calc(20*var(--u));transition:outline-color .15s}
+  .part.on{outline:max(2px,calc(2.5*var(--u))) solid var(--red);outline-offset:calc(4*var(--u))}
+  .glass{background:#0e1012d9;border:1px solid var(--line);backdrop-filter:blur(calc(14*var(--u)))}
+  .dock{left:50%;bottom:calc(8*var(--u));height:calc(56*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:calc(12*var(--u));padding:0 calc(14*var(--u))}
+  .tile{position:relative;width:calc(38*var(--u));height:calc(38*var(--u));border-radius:28%;background:linear-gradient(var(--tile-a),var(--tile-b));display:grid;place-items:center;box-shadow:inset 0 0 0 1px #ffffff14;color:#f0f0f0}
+  .tile svg{width:60%;height:60%}
+  .tile::after{content:"";position:absolute;left:50%;bottom:calc(-7*var(--u));width:0;height:calc(3*var(--u));border-radius:9px;background:var(--red);transform:translateX(-50%);transition:width .25s}
+  .tile.live::after{width:calc(18*var(--u))}
+  .clock{right:calc(8*var(--u));bottom:calc(8*var(--u));height:calc(56*var(--u));display:flex;align-items:center;gap:calc(9*var(--u));padding:0 calc(18*var(--u));font:600 calc(14*var(--u))/1 var(--mono)}
+  .clock span{background:var(--red);color:#0a0a0a;border-radius:99px;padding:calc(4*var(--u)) calc(9*var(--u))}
+  .clock em{width:calc(7*var(--u));height:calc(14*var(--u));background:#f0f0f0}
+  .island{left:50%;top:0;transform:translateX(-50%);width:calc(230*var(--u));height:calc(34*var(--u));background:#000;border-radius:0 0 calc(18*var(--u)) calc(18*var(--u));display:flex;align-items:center;justify-content:space-between;padding:0 calc(18*var(--u));font:500 calc(12*var(--u))/1 var(--sans);color:#d5d5da}
+  .island u{display:flex;gap:calc(3*var(--u));align-items:center;text-decoration:none}
+  .island u i{width:calc(3*var(--u));height:calc(12*var(--u));border-radius:9px;background:var(--red)}
+  .island u i:nth-child(2){height:calc(18*var(--u))}.island u i:nth-child(3){height:calc(8*var(--u))}
+  .search{left:50%;top:calc(170*var(--u));width:calc(560*var(--u));transform:translateX(-50%);padding:calc(10*var(--u));font-size:calc(17*var(--u));text-align:left;visibility:hidden;opacity:0;transition:opacity .16s}
+  .search.open{visibility:visible;opacity:1}
+  .search p{padding:calc(12*var(--u)) calc(16*var(--u))}
+  .search p+p{background:#ffffff17;border-radius:calc(12*var(--u));font-size:calc(15*var(--u));color:#dcdce0}
+  .pop{left:calc(8*var(--u));bottom:calc(8*var(--u));width:calc(132*var(--u));height:calc(56*var(--u));opacity:0;transition:opacity .2s;pointer-events:none}
+  .pop.show{opacity:1;pointer-events:auto}
+  .pop svg{width:100%;height:100%}
+  .pop .a{stroke:#ffffff40}.pop .a.lit{stroke:var(--red)}
+  .pop .d{transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+  .sky{inset:0 0 calc(68*var(--u));border-radius:0;cursor:pointer}
+  .sky.on{outline-offset:calc(-8*var(--u))}
+  .full{inset:0 0 calc(68*var(--u));border-radius:0}
+  .full.on{outline-offset:calc(-8*var(--u))}
+
+  .ctl{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .ctl button,.copy{border:1px solid var(--line);border-radius:12px;padding:9px 15px;background:#19191b;font-size:.92rem;transition:background .15s}
+  .ctl button:hover,.copy:hover{background:#29292c}
+  .ctl .where{color:var(--dim);font-size:.92rem;margin-left:4px}
+
+  .list{display:grid;gap:2px}
+  .list button{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;padding:8px 12px;border-radius:10px;font-size:.95rem;color:#d6d6da}
+  .list button:hover{background:#ffffff0f}
+  .list button[aria-pressed=true]{background:#ffffff1a;color:#fff}
+  .list button[aria-pressed=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);align-self:center;flex:none}
+  .about{margin-top:20px;border-top:1px solid var(--line);padding-top:20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:28px;min-height:132px}
+  .about h3{font-size:1.15rem;font-weight:650;letter-spacing:-.01em}
+  .about p{color:var(--dim);margin-top:4px;font-size:.95rem}
+  .about b{font-weight:600;font-size:.88rem}
+
+  .layers{margin-top:22px;border-top:1px solid var(--line)}
+  .layer{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line-soft)}
+  .layer h3{font-size:1rem;font-weight:650}
+  .layer h3+p{color:var(--dim);font-size:.88rem;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+  .chip{font-size:.86rem;padding:5px 11px;border-radius:9px;background:linear-gradient(#29292c,#1b1b1d);box-shadow:inset 0 0 0 1px #ffffff17}
+  .own{box-shadow:inset 0 0 0 1px var(--red)}
+  .off{background:none;color:#8e8e94;box-shadow:inset 0 0 0 1px #ffffff1f}
+  .key{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+  .steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px;margin-top:22px}
+  .steps li{counter-increment:s;border-top:1px solid var(--line);padding-top:12px}
+  .steps li::before{content:counter(s);font:600 .9rem var(--mono);color:var(--red)}
+  .steps h3{font-size:1rem;font-weight:650;margin-top:2px}
+  .steps p{color:var(--dim);font-size:.9rem;margin-top:3px}
+  .prompt{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+  .prompt p{font-family:var(--mono);font-size:.9rem;line-height:1.65;color:#dedee2}
+  .copy{flex:none}
+  footer{padding:20px 0 56px;color:var(--dim);font-size:.9rem}
+  footer a{color:var(--text)}
+  @media (max-width:980px){.show{grid-template-columns:1fr}.list{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.about{grid-template-columns:1fr;gap:14px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.wrap{padding:0 16px}header{padding-top:36px}.layer{grid-template-columns:1fr;gap:10px}.steps{grid-template-columns:1fr}.prompt{flex-direction:column}.screen{border-radius:10px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Windows build</h1>
+    <p>A ThinkPad that works like a Mac: one floating dock, search on Alt + Space, and full-screen apps you swipe between. Pick any part to see what makes it.</p>
+  </header>
+
+  <main>
+    <div class="show">
+      <div>
+        <div class="screen" id="screen" role="group" aria-label="Picture of the desktop">
+          <div class="stage">
+            <canvas id="fuji" width="960" height="600" aria-hidden="true"></canvas>
+            <div class="track" id="track">
+              <div class="space"><button class="part sky" data-part="wallpaper" aria-label="Wallpaper"></button></div>
+              <div class="space"><div class="win"><div class="bar">Dia<i><b></b><b></b><b></b></i></div><div class="body"><div class="side"><div class="ln"></div><div class="ln r" style="width:70%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div><div class="main"><div class="ln t" style="width:52%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:86%"></div><div class="ln" style="width:64%"></div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
+              <div class="space"><div class="win"><div class="bar">Antigravity<i><b></b><b></b><b></b></i></div><div class="body"><div class="side"><div class="ln" style="width:60%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div><div class="main"><div class="ln r" style="width:24%"></div><div class="ln" style="width:58%;margin-left:4%"></div><div class="ln" style="width:44%;margin-left:4%"></div><div class="ln" style="width:66%;margin-left:8%"></div><div class="ln" style="width:30%;margin-left:4%"></div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
+              <div class="space"><div class="win"><div class="bar">Claude<i><b></b><b></b><b></b></i></div><div class="body"><div class="main" style="padding-inline:18%"><div class="ln t" style="width:46%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:78%"></div><div class="ask">Hold right Alt and speak</div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
+            </div>
+            <button class="part island" data-part="island" aria-label="Bloom island"><span>24:57</span><u><i></i><i></i><i></i></u></button>
+            <div class="part glass search" data-part="search" id="search"><p>open work</p><p>Open workspace</p></div>
+            <div class="part glass dock" data-part="dock" id="dock">
+              <button class="tile" data-part="icons" aria-label="Start icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></svg></button>
+              <button class="tile" data-part="icons" aria-label="File Explorer icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 6a2 2 0 0 1 2-2h5l2.4 2.6H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg></button>
+              <button class="tile" data-app="1" data-part="icons" aria-label="Dia icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 15a10 10 0 0 1 20 0c0 2-1.6 3-3.4 3H5.4C3.600 18 2 17 2 15z"/></svg></button>
+              <button class="tile" data-app="3" data-part="icons" aria-label="Claude icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2.500v19M2.500 12h19M5.300 5.300l13.400 13.400M18.700 5.300 5.300 18.700"/></svg></button>
+              <button class="tile" data-app="2" data-part="icons" aria-label="Antigravity icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-2 4-15 8-15s4 13 8 15"/></svg></button>
+            </div>
+            <button class="part glass clock" data-part="clock" aria-label="Clock side of the dock">TUE <span>22</span> 1:16 PM<em></em></button>
+            <button class="part glass pop" data-part="popup" id="pop" aria-label="Desktop pop-up" tabindex="-1"><svg viewBox="0 0 132 56" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <defs><clipPath id="c"><path d="M27 0h78v56H27z"/></clipPath></defs>
+              <path class="a" data-a="-1" d="M20.500 23l-5 5 5 5" stroke-width="2.400"/><path class="a" data-a="1" d="M111.500 23l5 5-5 5" stroke-width="2.400"/>
+              <g clip-path="url(#c)"><g class="d" id="mini"><g stroke="#fff" stroke-width="1.800"><rect x="48" y="16" width="36" height="24" rx="5" fill="#ffffff22"/><path d="M61 34.700h10" stroke-width="2.500"/></g></g></g></svg></button>
+          </div>
+        </div>
+        <div class="ctl"><button id="left">Swipe left</button><button id="right">Swipe right</button><button id="find">Alt + Space</button><span class="where" id="where" aria-live="polite"></span></div>
+      </div>
+      <div class="list" id="list" role="group" aria-label="Parts of the build"></div>
+    </div>
+    <div class="about" id="about" aria-live="polite"></div>
+
+    <section>
+      <h2>Everything in it</h2>
+      <p class="sub">12 tools and 26 Windhawk mods, 23 of them on.</p>
+      <div class="key"><span class="chip">In use</span><span class="chip own">Built or changed for this laptop</span><span class="chip off">Installed, off</span></div>
+      <div class="layers" id="layers"></div>
+    </section>
+
+    <section>
+      <h2>Rebuild it</h2>
+      <p class="sub">Give an agent this prompt on a new PC. The full steps are in <code>dotfiles/windows/HANDOFF.md</code>.</p>
+      <div class="prompt"><p id="prompt">Clone github.com/8-BitRhyon/monozen-skills. Read WINDOWS.md, then follow dotfiles/windows/HANDOFF.md to rebuild that setup on this PC. Create a restore point first, turn on one mod at a time, and ask me before you remove apps or accept license terms. Finish by running dotfiles/windows/check.ps1 and explain anything that differs.</p><button class="copy" id="copy">Copy</button></div>
+      <ol class="steps">
+        <li><h3>Compare</h3><p>Run the checker and make a restore point</p></li>
+        <li><h3>Apps and settings</h3><p>Install the tools, apply the Windows settings</p></li>
+        <li><h3>Published mods</h3><p>One at a time, checking the taskbar after each</p></li>
+        <li><h3>Own mods</h3><p>Dock tiles, Start tiles and the lock screen clock</p></li>
+        <li><h3>Look</h3><p>Draw the wallpaper, then Terminal and search colors</p></li>
+        <li><h3>Desktops</h3><p>Fixed full-screen tool, pop-up, Open workspace</p></li>
+        <li><h3>Voice and island</h3><p>Hex on right Alt, Bloom with its two fixes</p></li>
+        <li><h3>Check</h3><p>Run the checker again after a restart</p></li>
+      </ol>
+    </section>
+  </main>
+  <footer>From <a href="https://github.com/8-BitRhyon/monozen-skills">monozen-skills</a>. The picture is drawn larger than life so small parts are easy to see.</footer>
+</div>
+
+<script>
+const PARTS = {
+  dock:{name:'Dock',what:'The normal Windows taskbar, restyled as floating glass. Icons grow a little on hover and a red line stretches to the active app.',by:'Windows 11 Taskbar Styler, Taskbar height and icon size, Taskbar Dock Animation, Taskbar Elastic Pill (modified copy)',at:'windhawk/mods.json',go:0},
+  icons:{name:'App icons',what:'Every icon in the dock and the Start menu gets the same dark tile and soft white symbol, including apps you add later. An icon that goes blank comes back by itself. The Start menu shows names as tooltips.',by:'Dock Icon Tiles and Start Icon Tiles, both written for this laptop, plus Start Button Replacer',at:'windhawk/dock-icon-tiles.wh.cpp'},
+  clock:{name:'Clock side',what:'Time and date on one line, with the date in a red pill. Its glass matches the dock.',by:'Micrographics Taskbar Clock, Windows 11 Taskbar Styler',at:'windhawk/mods.json'},
+  search:{name:'Search',what:'Alt + Space opens apps, files, settings and the web. Typing "Open workspace" sets up all the desktops.',by:'Flow Launcher with a Fuji theme',at:'look/flow-launcher-fuji.xaml',search:true},
+  desktops:{name:'Full-screen desktops',what:'Each app fills the screen on its own desktop. Full-screen video, F11 and minimizing leave it there. Un-maximizing or closing brings it home.',by:'MaximizeToVirtualDesktop with a local fix, Open workspace',at:'desktops/',go:1},
+  popup:{name:'Desktop pop-up',what:'Shows which way you moved, with no words. It sits level with the dock and leaves after about a second.',by:'Desktop pop-up, written for this laptop',at:'desktops/desktop-popup.cs',hold:true},
+  island:{name:'Island',what:'Media, calendar, a Pomodoro timer and the volume level, at the top middle of the screen.',by:'Bloom 3.11.0 with fixes for battery drain and the Snipping Tool',at:'build.json'},
+  wallpaper:{name:'Wallpaper',what:'Mount Fuji in dots with one red sun. A script draws it, and this page draws the same scene.',by:'make-fuji-wallpaper.ps1',at:'look/make-fuji-wallpaper.ps1',go:0},
+  voice:{name:'Voice typing',what:'Hold right Alt, speak and let go. The text appears where the cursor is, cleaned up by fixed rules instead of an AI rewrite.',by:'Hex with the transforms from dotfiles/hex',at:'hex/dictation_processing.windows.json',go:3,mark:'desktops'},
+  feel:{name:'Text, glass and motion',what:'Inter everywhere, translucent windows, modern menus and tooltips, a genie minimize and smooth scrolling. No single spot to point at.',by:'The 12 mods under Glass, Text and menus, and Motion below',at:'windhawk/mods.json'},
+  lock:{name:'Lock screen',what:'The same wallpaper with a large clock on the right, heavy digits and a red colon.',by:'Lock Screen Clock Styler, modified copy',at:'windhawk/mods.json'},
+  battery:{name:'Battery care',what:'Charging stops at 80% and starts again below 75%.',by:'Lenovo Commercial Vantage',at:'HANDOFF.md'}
+};
+const LAYERS = [
+  ['Daily tools','What gets used',['Dia','Claude','Antigravity','Hex','Flow Launcher','*Bloom','Windows Terminal','Lenovo Commercial Vantage']],
+  ['Desktops','Full screen and swiping',['*MaximizeToVirtualDesktop','*Open workspace','*Desktop pop-up']],
+  ['Mod manager','Runs all the mods below',['Windhawk']],
+  ['Dock','6 mods',['Taskbar Styler','Taskbar height and icon size','Dock Animation','*Elastic Pill','Start Button Replacer','Micrographics Clock']],
+  ['Icons','3 mods',['*Dock Icon Tiles','*Start Icon Tiles','Resource Redirect']],
+  ['Glass','5 mods',['Start Menu Styler','Notification Center Styler','Settings Styler','File Explorer Styler','Translucent Windows']],
+  ['Text and menus','2 mods',['Change More Fonts','Win32 Modernizer']],
+  ['Motion','5 mods',['Windows Animations','Context Menu Animation','Explorer Content Animation','Smooth Scroll','Pointer Motion Blur']],
+  ['Files and lock screen','2 mods',['Quick Look','*Lock Screen Clock Styler']],
+  ['Off','4 mods',['-OSD Custom Pill','-Battery Icon Customizer','-Lock Screen Clock Styler, published version','-Elastic Pill, published version']],
+  ['Uninstalled','Tried and removed',['-Seelen UI','-GlazeWM','-Zebar','-Glass Widget Bar']]
+];
+const NAMES = ['Desktop 1: wallpaper','Desktop 2: Dia','Desktop 3: Antigravity','Desktop 4: Claude'];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let at = 0, chosen = '', timer;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function move(to, quiet) {
+  to = Math.max(0, Math.min(3, to));
+  const dir = Math.sign(to - at);
+  at = to;
+  $('#track').style.transform = `translateX(${-25 * at}%)`;
+  $$('.space').forEach((s, i) => { s.inert = i !== at; });
+  $$('.tile').forEach(t => t.classList.toggle('live', +t.dataset.app === at && at > 0));
+  $('#where').textContent = NAMES[at];
+  $('#left').disabled = at === 0; $('#right').disabled = at === 3;
+  $('#left').style.opacity = at === 0 ? .4 : 1; $('#right').style.opacity = at === 3 ? .4 : 1;
+  if (dir && !quiet) setTimeout(() => pop(dir), 440);
+}
+function pop(dir, hold) {
+  clearTimeout(timer);
+  const p = $('#pop'), m = $('#mini');
+  $$('.a').forEach(a => a.classList.toggle('lit', +a.dataset.a === dir));
+  m.style.transition = 'none'; m.style.transform = `translateX(${dir * 50}px)`; m.getBoundingClientRect();
+  m.style.transition = ''; m.style.transform = '';
+  p.classList.add('show');
+  if (!hold) timer = setTimeout(() => { if (chosen !== 'popup') p.classList.remove('show'); }, 1100);
+}
+function find(open) { $('#search').classList.toggle('open', open); }
+function choose(id) {
+  chosen = id;
+  const p = PARTS[id];
+  if (p.go !== undefined && !(id === 'desktops' && at > 0)) move(p.go, true);
+  find(!!p.search);
+  if (p.hold) pop(1, true); else $('#pop').classList.remove('show');
+  $$('.part').forEach(e => e.classList.toggle('on', e.dataset.part === (p.mark || id) || (id === 'icons' && e.id === 'dock')));
+  $$('#list button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  const a = $('#about'); a.replaceChildren();
+  const one = el('div'), two = el('div'), three = el('div');
+  one.append(el('h3', p.name), el('p', p.what));
+  two.append(el('b', 'Made by'), el('p', p.by));
+  const c = el('p'); c.append(el('code', 'dotfiles/windows/' + p.at)); three.append(el('b', 'Saved in'), c);
+  a.append(one, two, three);
+}
+for (const [id, p] of Object.entries(PARTS)) { const b = el('button', p.name); b.dataset.id = id; b.onclick = () => choose(id); $('#list').append(b); }
+for (const [name, note, items] of LAYERS) {
+  const row = el('div', '', 'layer'), head = el('div'), chips = el('div', '', 'chips');
+  head.append(el('h3', name), el('p', note));
+  for (const i of items) chips.append(el('span', i.replace(/^[*-]/, ''), 'chip' + (i[0] === '*' ? ' own' : i[0] === '-' ? ' off' : '')));
+  row.append(head, chips); $('#layers').append(row);
+}
+$('#screen').addEventListener('click', e => { const t = e.target.closest('[data-part]'); if (t) choose(t.dataset.part); });
+$('#left').onclick = () => { find(false); move(at - 1); };
+$('#right').onclick = () => { find(false); move(at + 1); };
+$('#find').onclick = () => choose('search');
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft') move(at - 1); else if (e.key === 'ArrowRight') move(at + 1); else if (e.key === 'Escape') find(false);
+});
+$('#copy').onclick = async () => {
+  const p = $('#prompt'); let ok = true;
+  try { await navigator.clipboard.writeText(p.textContent); } catch { getSelection().selectAllChildren(p); ok = document.execCommand('copy'); }
+  $('#copy').textContent = ok ? 'Copied' : 'Press Ctrl + C'; setTimeout(() => { $('#copy').textContent = 'Copy'; }, 1800);
+};
+
+// The wallpaper, drawn the way look/make-fuji-wallpaper.ps1 draws it, with fewer dots.
+function drawFuji() {
+  const W = 480, H = 300, dot = 2, k = 640 / W, Px = 236, Summit = 104, Hz = 296;
+  const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return ((h ^ (h >>> 16)) & 0xffffff) / 16777215; };
+  const S = t => t * t * (3 - 2 * t), clamp = v => v < 0 ? 0 : v > 1 ? 1 : v, step = (a, b, v) => S(clamp((v - a) / (b - a)));
+  const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = S(x - xi), fy = S(y - yi), a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy; };
+  const fbm = (x, y, o) => { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++) { s += a * noise(x, y); n += a; a *= .5; x *= 2.03; y *= 2.03; } return s / n; };
+  let B = [[0]]; while (B.length < 8) { const s = B.length, r = []; for (let y = 0; y < s * 2; y++) { r[y] = []; for (let x = 0; x < s * 2; x++) r[y][x] = B[y % s][x % s] * 4 + (y < s ? (x < s ? 0 : 2) : (x < s ? 3 : 1)); } B = r; }
+  const ridgeAt = x => { const d = Math.abs(x - Px), L = x < Px ? 148 : 172, e = Math.max(0, d - 13); let y = Hz + 10 - 202 * Math.exp(-e / L); y += (fbm(x * .09, 3.3, 4) - .5) * (5 + 5 * clamp(e / 160)); if (d < 15) y += 2.6 * Math.cos(d / 15 * Math.PI / 2) + (noise(x * .45, 9) - .5) * 2.4; return y; };
+  const memo = new Map(), ridge = x => { let v = memo.get(x); if (v === undefined) memo.set(x, v = ridgeAt(x)); return v; };
+  const land = (x, y) => {
+    const top = ridge(x), sx = x - (Px + 2), sy = y - 122, dist = Math.hypot(sx, sy), R = 80;
+    if (y < top) {
+      if (dist < R) return [0, 1 - .5 * clamp((y - (122 - R)) / (1.6 * R))];
+      const sky = clamp((y - 60) / (Hz - 60)); let w = .1 * sky ** 3 + .012 * sky;
+      w += step(.56, .8, fbm(x * .012 + 5, y * .075, 4)) * .2 * step(120, 235, y) * (1 - .4 * step(262, 296, y));
+      const g = Math.exp(-(dist - R) / 22); return [w * (1 - .8 * g), .24 * g];
+    }
+    const u = (x - Px) / Math.max(16, 13 + (y - Summit) * 1.62), t = clamp((Hz - y) / (Hz - Summit)), warp = (fbm(x * .03, y * .03, 3) - .5) * .16;
+    const a = fbm((u + warp * .35) * 6.5 + 20, y * .012 + 2, 5), b = fbm((u + .035 + warp * .35) * 6.5 + 20, y * .012 + 2, 5);
+    const light = clamp(.46 + (a - b) * 6.2 + .26 * u + (fbm(x * .12, y * .12, 3) - .5) * .34), line = Math.max(.37, .52 + (fbm(u * 13 + 40, y * .018, 4) - .5) * .85), snow = step(line - .05, line + .07, t);
+    return [(.02 + .17 * light * light) * (1 - snow) + (.2 + .8 * light) * snow + .16 * step(.2, 0, t) + .2 * step(3, 0, y - top) * step(.35, .8, t), 0];
+  };
+  const trees = x => { const hill = 5 + 18 * fbm(x * .011 + 50, 1, 3) * step(330, 640, x) + 7 * step(150, 0, x); let tip = 0; for (let j = -1; j <= 1; j++) { const c = Math.floor(x / 4.2) + j, cx = (c + .5 + (hash(c, 77) - .5) * .6) * 4.2; tip = Math.max(tip, 3 + 7 * hash(c, 5) - Math.abs(x - cx) * 2.6); } return Hz + 2 - hill - Math.max(0, tip); };
+  const scene = (x, y) => {
+    if (y <= Hz + 2) return y > trees(x) ? [0, 0] : land(x, y);
+    const d = y - Hz - 2, depth = d / (400 - Hz), mx = x + (noise(x * .02 + 7, d * .55 * (1 - .5 * depth)) - .5) * (1.5 + 9 * depth), my = Hz + 2 - d * 2.45;
+    let [w, r] = my > trees(mx) ? [0, 0] : land(mx, Math.max(2, my));
+    const band = fbm(x * .01, d * (.62 - .3 * depth) + 11, 3), line = noise(3.7, d * 1.15 + .6 * noise(x * .015, d * .2)), keep = (.5 - .34 * depth) * (.35 + .65 * step(.3, .62, line)) * (.6 + .4 * step(.35, .6, band));
+    return [w * keep + .05 * step(.6, .8, band) * step(.4, .7, line) * (1 - depth), r * keep * 1.15];
+  };
+  const bg = [10, 10, 10], mid = [96, 96, 99], hi = [240, 240, 240], red = [255, 77, 90], low = [128, 38, 46];
+  const ctx = $('#fuji').getContext('2d'), img = ctx.createImageData(W * dot, H * dot);
+  for (let gy = 0; gy < H; gy++) for (let gx = 0; gx < W; gx++) {
+    let [w, r] = scene((gx + .5) * k, (gy + .5) * k), th = (B[gy & 7][gx & 7] + .5) / 64, c;
+    if (r < .5 && w < .2) th *= .35 + 1.9 * hash(gx, gy + 500);
+    if (r > .002 && r >= w * .6) c = r >= .5 ? ((r - .5) * 2 > th ? red : low) : r * 2 > th ? low : bg;
+    else { w = clamp(w) ** 1.12; c = w >= .42 ? ((w - .42) / .58 > th ? hi : mid) : w / .42 > th ? mid : bg; }
+    for (let yy = 0; yy < dot; yy++) for (let xx = 0; xx < dot; xx++) { const i = ((gy * dot + yy) * W * dot + gx * dot + xx) * 4; img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255; }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+move(0, true);
+choose('dock');
+requestAnimationFrame(() => setTimeout(drawFuji));
+</script>
+</body>
+</html>
