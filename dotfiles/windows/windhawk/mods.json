@@ -1,5 +1,6 @@
 {
   "windhawk": "2.0.0-beta.1",
+  "leftOut": ["conhost.exe", "OpenConsole.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "reg.exe", "where.exe", "git.exe", "git-remote-https.exe", "sh.exe", "bash.exe", "ssh.exe", "node.exe", "python.exe", "rg.exe", "msedgewebview2.exe", "crashpad_handler.exe", "agent-server.exe", "*\\claude-code\\*\\claude.exe"],
   "mods": [
     {
       "id": "windows-11-taskbar-styler", "version": "1.11.2", "on": true, "source": "catalog", "author": "m417z",
@@ -294,6 +295,8 @@
       "id": "change-more-fonts", "version": "1.2.0", "on": true, "source": "catalog", "author": "xh1le",
       "area": "Text and menus",
       "why": "Inter, weight 500, across Windows",
+      "include": ["*"],
+      "exclude": ["claude.exe", "Dia.exe", "bloom.exe", "hex.exe", "Antigravity.exe", "Spotify.exe", "msedge.exe", "msedgewebview2.exe", "WINWORD.EXE", "EXCEL.EXE", "POWERPNT.EXE", "ONENOTE.EXE", "OUTLOOK.EXE", "olk.exe"],
       "settings": {
         "General.FontFamily": "Inter",
         "General.FontWeight": 500,
@@ -383,19 +386,19 @@
     {
       "id": "windows-animations", "version": "1.3.7", "on": true, "source": "catalog", "author": "ReDrag",
       "area": "Motion",
-      "why": "Genie minimize, quick close and a 150 ms app switch",
+      "why": "Genie minimize and a 100 ms app switch. Windows opens and closes the apps itself, because that is faster",
       "settings": {
         "minimize_restore.minimize_animation": 1,
         "minimize_restore.restore_animation": 1,
-        "minimize_restore.launch_animation": 1,
+        "minimize_restore.launch_animation": 0,
         "minimize_restore.random_effect": 0,
         "minimize_restore.effect_style": "genie",
-        "minimize_restore.duration_ms": 280,
+        "minimize_restore.duration_ms": 200,
         "minimize_restore.unhide_taskbar": 0,
         "minimize_restore.unhide_duration_ms": 450,
         "minimize_restore.show_desktop_top_window_only": 0,
         "minimize_restore.gpu_acceleration": 1,
-        "close.close_animation": 1,
+        "close.close_animation": 0,
         "close.hide_as_close": 0,
         "close.random_effect": 0,
         "close.effect_style": "glitch",
@@ -403,7 +406,7 @@
         "close.shatter_block_size": 5,
         "close.gpu_acceleration": 1,
         "window_switch.switch_animation": 1,
-        "window_switch.duration_ms": 150,
+        "window_switch.duration_ms": 100,
         "diagnostics.performance_telemetry": 0
       }
     },
@@ -412,13 +415,13 @@
       "area": "Motion",
       "why": "Menus and dropdowns open with a short slide",
       "settings": {
-        "contextMenus.animationDuration": 167,
+        "contextMenus.animationDuration": 120,
         "contextMenus.fadeDuration": 33,
         "contextMenus.commandBarFlyoutOpening": 0,
         "contextMenus.suppressSelectionFade": 0,
         "comboBox.enabled": 1,
         "comboBox.openOverSelection": 1,
-        "comboBox.animationDuration": 167,
+        "comboBox.animationDuration": 120,
         "cornerRadius.enabled": 0,
         "cornerRadius.smallRadius": 4,
         "cornerRadius.radius": 8
@@ -429,7 +432,7 @@
       "area": "Motion",
       "why": "Folders slide in when you open them",
       "settings": {
-        "duration": 280,
+        "duration": 180,
         "distance": 60,
         "fade": 1,
         "motion": 1,
@@ -441,7 +444,7 @@
         "propertyPages.animate": 0,
         "propertyPages.tabTransitions": 0,
         "firstOpenDelay": 150,
-        "navigationDelay": 60
+        "navigationDelay": 20
       }
     },
     {
@@ -465,8 +468,46 @@
         "trailMs": 25,
         "hideWhenFast": 1,
         "hideSpeed": 30,
-        "pauseInFullscreen": 1
+        "pauseInFullscreen": 0
       }
+    },
+    {
+      "id": "smooth-virtual-desktop-switching", "version": "1.0.0", "on": true, "source": "catalog", "author": "enesky",
+      "area": "Desktops",
+      "why": "Desktop slides take 280 ms and land softly. Windows uses 333 ms for the keyboard",
+      "settings": {
+        "durationMs": 280,
+        "keyboardDurationMs": 280,
+        "transitionCurve": "easeOut",
+        "forceAnimations": 0
+      }
+    },
+    {
+      "id": "local@desktop-slide-blur", "version": "1.0", "on": true, "source": "own", "author": "this repo",
+      "area": "Desktops",
+      "why": "Own mod: motion blur on the slide when a key changes the desktop. durationMs must be the same as keyboardDurationMs above",
+      "settings": {
+        "strength": 60,
+        "durationMs": 280,
+        "copies": 8
+      }
+    },
+    {
+      "id": "faster-virtual-desktop-switching", "version": "1.6.0", "on": true, "source": "catalog", "author": "meteoni",
+      "area": "Desktops",
+      "why": "Desktop slides start sooner. Full-size wallpaper pictures keep the dotted mountain sharp",
+      "settings": {
+        "fasterSwipeStart": 1,
+        "neighborsEachDirection": 2,
+        "maximumThumbnailSize": 0,
+        "cacheMemoryMb": 64
+      }
+    },
+    {
+      "id": "virtual-desktop-swipe-taskbar-fix", "version": "1.0.5", "on": true, "source": "catalog", "author": "meteoni",
+      "area": "Desktops",
+      "why": "The dock stays in the picture during a three-finger swipe",
+      "settings": {}
     },
     {
       "id": "quick-look", "version": "1.1.0", "on": true, "source": "catalog", "author": "David Ravelo",
@@ -482,14 +523,14 @@
     {
       "id": "local@lock-screen-clock-styler", "version": "3.1.0", "on": true, "source": "modified", "author": "ali0zdas",
       "area": "Lock screen",
-      "why": "Modified copy of the published mod: heavier digits, red colon, Cascadia Mono header",
+      "why": "Modified copy of the published mod, made by make-lock-clock.ps1: dithered digits, a red colon and a red shadow",
       "settings": {
-        "clockStyle": "macos",
+        "clockStyle": "dither",
         "timeFormat": "auto",
         "showSeconds": "off",
         "clockFontSize": 118,
         "clockAlignment": "right",
-        "verticalOffset": -200,
+        "verticalOffset": -420,
         "showDateCapsule": 1,
         "hideDefaultWidgets": 1,
         "showBatteryStatus": 0,

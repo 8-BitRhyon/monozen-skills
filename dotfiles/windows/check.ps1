@@ -52,6 +52,7 @@ foreach ($pattern in $build.startupOff) {
 foreach ($s in $build.settings) {
     $got = (Get-ItemProperty -LiteralPath $s.path -ErrorAction SilentlyContinue).($s.name)
     if ($s.hex) { Compare-Value "Setting: $($s.why)" $s.hex $(if ($null -ne $got) { '{0:X8}' -f $got }) }
+    elseif ($s.binary) { Compare-Value "Setting: $($s.why)" $s.binary $(if ($got) { [BitConverter]::ToString($got) -replace '-' }) }
     else { Compare-Value "Setting: $($s.why)" $s.value $got }
 }
 foreach ($name in $build.servicesOff) {
@@ -87,11 +88,18 @@ $installed = @{}
 if (Test-Path -LiteralPath $cli) {
     & $cli mod list | Where-Object { $_.Trim() } | ForEach-Object { $f = $_ -split "`t"; $installed[$f[0]] = $f }
 }
+if (Test-Path -LiteralPath $cli) {
+    $leftOut = ((& $cli app settings get --json) -join "`n" | ConvertFrom-Json).data.settings.engine.exclude
+    Compare-Value 'Windhawk: programs left out' (@($catalog.leftOut) -join ', ') (@($leftOut) -join ', ')
+}
 foreach ($m in $catalog.mods) {
     $row = $installed[$m.id]
     if (-not $row) { Compare-Value "Mod: $($m.id)" 'installed' 'missing'; continue }
     Compare-Value "Mod: $($m.id) on" $m.on ($row[2] -eq 'enabled')
     Compare-Value "Mod: $($m.id) version" $m.version $row[1]
+    $lists = ((& $cli mod config get $m.id --json) -join "`n" | ConvertFrom-Json).data.config
+    Compare-Value "Mod: $($m.id) apps added" (@($m.include) -join ', ') (@($lists.includeCustom) -join ', ')
+    Compare-Value "Mod: $($m.id) apps left out" (@($m.exclude) -join ', ') (@($lists.excludeCustom) -join ', ')
     if (-not $m.settings) { continue }
     $live = ((& $cli mod settings get $m.id --json) -join "`n" | ConvertFrom-Json).data.settings
     foreach ($p in $m.settings.PSObject.Properties) {
