@@ -6,6 +6,8 @@ Adapted from [omerxx/dotfiles](https://github.com/omerxx/dotfiles) for **tmux 3.
 
 Tabs are **tmux windows** rendered as Catppuccin pills  -  not Ghostty native tabs.
 
+The Windows laptop build is in [WINDOWS.md](WINDOWS.md).
+
 ---
 
 ## Pipeline
