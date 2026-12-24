@@ -101,7 +101,7 @@
   .steps h3{font-size:1rem;font-weight:650;margin-top:2px}
   .steps p{color:var(--dim);font-size:.9rem;margin-top:3px}
   .prompt{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
-  .prompt p{font-family:var(--mono);font-size:.9rem;line-height:1.65;color:#dedee2}
+  .prompt p{font-family:var(--mono);font-size:.9rem;line-height:1.65;color:#dedee2;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
   .copy{flex:none}
   footer{padding:20px 0 56px;color:var(--dim);font-size:.9rem}
   footer a{color:var(--text)}
@@ -127,7 +127,7 @@
               <div class="space"><button class="part sky" data-part="wallpaper" aria-label="Wallpaper"></button></div>
               <div class="space"><div class="win"><div class="bar">Dia<i><b></b><b></b><b></b></i></div><div class="body"><div class="side"><div class="ln"></div><div class="ln r" style="width:70%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div><div class="main"><div class="ln t" style="width:52%"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:86%"></div><div class="ln" style="width:64%"></div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
               <div class="space"><div class="win"><div class="bar">Antigravity<i><b></b><b></b><b></b></i></div><div class="body"><div class="side"><div class="ln" style="width:60%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div></div><div class="main"><div class="ln r" style="width:24%"></div><div class="ln" style="width:58%;margin-left:4%"></div><div class="ln" style="width:44%;margin-left:4%"></div><div class="ln" style="width:66%;margin-left:8%"></div><div class="ln" style="width:30%;margin-left:4%"></div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
-              <div class="space"><div class="win"><div class="bar">Claude<i><b></b><b></b><b></b></i></div><div class="body"><div class="main" style="padding-inline:18%"><div class="ln t" style="width:46%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:78%"></div><div class="ask">Hold right Alt and speak</div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
+              <div class="space"><div class="win"><div class="bar">Claude<i><b></b><b></b><b></b></i></div><div class="body"><div class="main" style="padding-inline:18%"><div class="ln t" style="width:46%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:78%"></div><div class="ask">Hold the Copilot key and speak</div></div></div></div><button class="part full" data-part="desktops" aria-label="Full-screen app on its own desktop"></button></div>
             </div>
             <button class="part island" data-part="island" aria-label="Bloom island"><span>24:57</span><u><i></i><i></i><i></i></u></button>
             <div class="part glass search" data-part="search" id="search"><p>open work</p><p>Open workspace</p></div>
@@ -153,25 +153,28 @@
 
     <section>
       <h2>Everything in it</h2>
-      <p class="sub">12 tools and 26 Windhawk mods, 23 of them on.</p>
+      <p class="sub">12 tools and 31 Windhawk mods, 27 of them on.</p>
       <div class="key"><span class="chip">In use</span><span class="chip own">Built or changed for this laptop</span><span class="chip off">Installed, off</span></div>
       <div class="layers" id="layers"></div>
     </section>
 
     <section>
       <h2>Rebuild it</h2>
-      <p class="sub">Give an agent this prompt on a new PC. The full steps are in <code>dotfiles/windows/HANDOFF.md</code>.</p>
-      <div class="prompt"><p id="prompt">Clone github.com/8-BitRhyon/monozen-skills. Read WINDOWS.md, then follow dotfiles/windows/HANDOFF.md to rebuild that setup on this PC. Create a restore point first, turn on one mod at a time, and ask me before you remove apps or accept license terms. Finish by running dotfiles/windows/check.ps1 and explain anything that differs.</p><button class="copy" id="copy">Copy</button></div>
+      <p class="sub">On a new Windows 11 PC, open Windows Terminal and paste these lines. Setup shows its plan and asks before it changes anything.</p>
+      <div class="prompt"><p id="prompt">Invoke-WebRequest https://github.com/8-BitRhyon/monozen-skills/archive/refs/heads/main.zip -OutFile "$HOME\Downloads\monozen-skills.zip" -UseBasicParsing
+Expand-Archive "$HOME\Downloads\monozen-skills.zip" "$HOME\Downloads" -Force
+&amp; "$HOME\Downloads\monozen-skills-main\dotfiles\windows\setup.cmd"</p><button class="copy" id="copy">Copy</button></div>
       <ol class="steps">
-        <li><h3>Compare</h3><p>Run the checker and make a restore point</p></li>
-        <li><h3>Apps and settings</h3><p>Install the tools, apply the Windows settings</p></li>
-        <li><h3>Published mods</h3><p>One at a time, checking the taskbar after each</p></li>
-        <li><h3>Own mods</h3><p>Dock tiles, Start tiles and the lock screen clock</p></li>
-        <li><h3>Look</h3><p>Draw the wallpaper, then Terminal and search colors</p></li>
-        <li><h3>Desktops</h3><p>Fixed full-screen tool, pop-up, Open workspace</p></li>
-        <li><h3>Voice and island</h3><p>Hex on right Alt, Bloom with its two fixes</p></li>
-        <li><h3>Check</h3><p>Run the checker again after a restart</p></li>
+        <li><h3>Plan</h3><p>Compares the PC with this build and lists every change</p></li>
+        <li><h3>Restore point</h3><p>Windows saves its state first, or setup stops</p></li>
+        <li><h3>Font and settings</h3><p>Inter, dark mode, red accent, a clean dock</p></li>
+        <li><h3>Mods</h3><p>One at a time, checking the taskbar after each</p></li>
+        <li><h3>Apps</h3><p>Installers open so that you accept their terms</p></li>
+        <li><h3>Look</h3><p>Draws both pictures for your screen, then Terminal and search colors</p></li>
+        <li><h3>Desktops</h3><p>Pop-up, Alt shortcuts and Open workspace</p></li>
+        <li><h3>Your part</h3><p>A short list at the end: sign-ins, Dia, Claude, Hex, a restart</p></li>
       </ol>
+      <p class="sub">To undo it, run <code>setup.cmd -Undo</code>. An agent can follow <code>dotfiles/windows/HANDOFF.md</code>.</p>
     </section>
   </main>
   <footer>From <a href="https://github.com/8-BitRhyon/monozen-skills">monozen-skills</a>. The picture is drawn larger than life so small parts are easy to see.</footer>
@@ -187,9 +190,9 @@ const PARTS = {
   popup:{name:'Desktop pop-up',what:'Shows which way you moved, with no words. It sits level with the dock and leaves after about a second.',by:'Desktop pop-up, written for this laptop',at:'desktops/desktop-popup.cs',hold:true},
   island:{name:'Island',what:'Media, calendar, a Pomodoro timer and the volume level, at the top middle of the screen.',by:'Bloom 3.11.0 with fixes for battery drain and the Snipping Tool',at:'build.json'},
   wallpaper:{name:'Wallpaper',what:'Mount Fuji in dots with one red sun. A script draws it, and this page draws the same scene.',by:'make-fuji-wallpaper.ps1',at:'look/make-fuji-wallpaper.ps1',go:0},
-  voice:{name:'Voice typing',what:'Hold right Alt, speak and let go. The text appears where the cursor is, cleaned up by fixed rules instead of an AI rewrite.',by:'Hex with the transforms from dotfiles/hex',at:'hex/dictation_processing.windows.json',go:3,mark:'desktops'},
+  voice:{name:'Voice typing',what:'Hold the Copilot key, speak and let go. The text appears where the cursor is, cleaned up by fixed rules instead of an AI rewrite.',by:'Hex with the transforms from dotfiles/hex',at:'hex/dictation_processing.windows.json',go:3,mark:'desktops'},
   feel:{name:'Text, glass and motion',what:'Inter everywhere, translucent windows, modern menus and tooltips, a genie minimize and smooth scrolling. No single spot to point at.',by:'The 12 mods under Glass, Text and menus, and Motion below',at:'windhawk/mods.json'},
-  lock:{name:'Lock screen',what:'The same wallpaper with a large clock on the right, heavy digits and a red colon.',by:'Lock Screen Clock Styler, modified copy',at:'windhawk/mods.json'},
+  lock:{name:'Lock screen',what:'The same mountain made of text characters, with a dithered clock on the right and a red colon.',by:'make-fuji-wallpaper.ps1, Lock Screen Clock Styler, modified copy',at:'windhawk/mods.json'},
   battery:{name:'Battery care',what:'Charging stops at 80% and starts again below 75%.',by:'Lenovo Commercial Vantage',at:'HANDOFF.md'}
 };
 const LAYERS = [
@@ -201,6 +204,7 @@ const LAYERS = [
   ['Glass','5 mods',['Start Menu Styler','Notification Center Styler','Settings Styler','File Explorer Styler','Translucent Windows']],
   ['Text and menus','2 mods',['Change More Fonts','Win32 Modernizer']],
   ['Motion','5 mods',['Windows Animations','Context Menu Animation','Explorer Content Animation','Smooth Scroll','Pointer Motion Blur']],
+  ['Desktop slides','4 mods',['Smooth Virtual Desktop Switching','Faster Virtual Desktop Switching','Swipe Taskbar Fix','*Desktop Slide Blur']],
   ['Files and lock screen','2 mods',['Quick Look','*Lock Screen Clock Styler']],
   ['Off','4 mods',['-OSD Custom Pill','-Battery Icon Customizer','-Lock Screen Clock Styler, published version','-Elastic Pill, published version']],
   ['Uninstalled','Tried and removed',['-Seelen UI','-GlazeWM','-Zebar','-Glass Widget Bar']]
@@ -230,7 +234,7 @@ function pop(dir, hold) {
   m.style.transition = 'none'; m.style.transform = `translateX(${dir * 50}px)`; m.getBoundingClientRect();
   m.style.transition = ''; m.style.transform = '';
   p.classList.add('show');
-  if (!hold) timer = setTimeout(() => { if (chosen !== 'popup') p.classList.remove('show'); }, 1100);
+  if (!hold) timer = setTimeout(() => { if (chosen !== 'popup') p.classList.remove('show'); }, 800);
 }
 function find(open) { $('#search').classList.toggle('open', open); }
 function choose(id) {
