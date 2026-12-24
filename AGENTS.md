@@ -74,6 +74,7 @@ When this agent (or the captain) spawns subagents:
 | Skill catalog and captain-crew overview | `README.md` |
 | Consumer-to-path federation map and load order | `FEDERATION.md` |
 | Workstation terminal/multiplexer stack | `WORKSTATION.md` |
+| Windows laptop build | `WINDOWS.md` |
 | Engineering philosophy (Moon/Sun, evidence over hope) | `PHILOSOPHY.md` |
 | Skill definitions and runnable protocols | `skills/<name>/SKILL.md` |
 | Marketing pipeline and artifacts | `marketing/README.md` |

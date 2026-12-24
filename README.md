@@ -139,6 +139,7 @@ Skills flow from canonical authoring in this repo through validation, then are d
 
 - 📖 **[FEDERATION.md](FEDERATION.md)**: Directory breakdown, resolution hierarchy, and consumer-to-path mapping.
 - 📖 **[WORKSTATION.md](WORKSTATION.md)**: Terminal multiplexer stack (`Ghostty` -> `tmux` -> `herdr`).
+- 📖 **[WINDOWS.md](WINDOWS.md)**: Windows laptop build: one [setup script for a new PC](WINDOWS.md#start-from-scratch), tools, mods, and an [interactive picture](visualizations/windows-build.html).
 
 ---
 
