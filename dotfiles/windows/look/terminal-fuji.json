@@ -1,0 +1,53 @@
+{
+  "theme": "fuji",
+  "profiles": {
+    "defaults": {
+      "colorScheme": "fuji",
+      "opacity": 78,
+      "useAcrylic": true
+    }
+  },
+  "schemes": [
+    {
+      "name": "fuji",
+      "cursorColor": "#ff4d5a",
+      "selectionBackground": "#4a4a4d",
+      "background": "#0a0a0a",
+      "foreground": "#f0f0f0",
+      "black": "#1d1d1f",
+      "blue": "#8fb3d9",
+      "cyan": "#9cc7c7",
+      "green": "#9dbf8f",
+      "purple": "#b9a6d3",
+      "red": "#ff4d5a",
+      "white": "#d0d0d2",
+      "yellow": "#d9b873",
+      "brightBlack": "#7d7d80",
+      "brightBlue": "#a9c7e8",
+      "brightCyan": "#b5dada",
+      "brightGreen": "#b4d3a7",
+      "brightPurple": "#cdbde3",
+      "brightRed": "#ff7a84",
+      "brightWhite": "#ffffff",
+      "brightYellow": "#ebce90"
+    }
+  ],
+  "themes": [
+    {
+      "name": "fuji",
+      "tab": {
+        "background": "#262628CC",
+        "showCloseButton": "hover",
+        "unfocusedBackground": null
+      },
+      "tabRow": {
+        "background": "#0A0A0A99",
+        "unfocusedBackground": "#0A0A0A99"
+      },
+      "window": {
+        "applicationTheme": "dark",
+        "useMica": false
+      }
+    }
+  ]
+}
