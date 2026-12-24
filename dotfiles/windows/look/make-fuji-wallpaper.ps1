@@ -1,6 +1,8 @@
 # Draws the Mount Fuji wallpaper: dotted shading on near-black with one red sun. Nothing is downloaded.
 # Dot = size of one dot in screen pixels. The picture is drawn at the screen's own size so the dots stay sharp.
-param([int]$Dot = 2, [int]$Width = 1920, [int]$Height = 1200, [string]$Out = (Join-Path $PSScriptRoot 'Wallpapers\Fuji.png'))
+# -Ascii draws the lock screen version: the same scene made of text characters over a faint layer of dots.
+param([int]$Dot = 2, [int]$Width = 1920, [int]$Height = 1200, [switch]$Ascii, [string]$Out)
+if (-not $Out) { $Out = Join-Path $PSScriptRoot $(if ($Ascii) { 'Wallpapers\Fuji ASCII.png' } else { 'Wallpapers\Fuji.png' }) }
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
 using System.Drawing;
@@ -91,8 +93,61 @@ public static class Fuji {
             Marshal.Copy(px, 0, d.Scan0, px.Length); bmp.UnlockBits(d); bmp.Save(path, ImageFormat.Png);
         }
     }
+
+    // The lock screen version. Each cell gets the character whose ink comes closest to the brightness there.
+    const string Ramp = " .,:;-~=+*ox%#8&@MW";
+    static bool[][] Atlas(string font, float size, int cw, int ch) {
+        bool[][] a = new bool[Ramp.Length][];
+        using (Font f = new Font(font, size, FontStyle.Regular, GraphicsUnit.Pixel)) for (int i = 0; i < Ramp.Length; i++) {
+            a[i] = new bool[cw * ch];
+            using (Bitmap b = new Bitmap(cw, ch, PixelFormat.Format32bppArgb)) using (Graphics g = Graphics.FromImage(b)) {
+                g.Clear(Color.Black); g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                StringFormat sf = StringFormat.GenericTypographic; SizeF m = g.MeasureString("M", f, 100, sf);
+                g.DrawString(Ramp[i].ToString(), f, Brushes.White, (float)Math.Round((cw - m.Width) / 2), (float)Math.Round((ch - m.Height) / 2), sf);
+                for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) a[i][y * cw + x] = b.GetPixel(x, y).R > 107;
+            }
+        }
+        return a;
+    }
+    static void Put(byte[] px, int W, int H, int x, int y, int[] c) { if (x < 0 || y < 0 || x >= W || y >= H) return; int i = (y * W + x) * 4; px[i] = (byte)c[2]; px[i + 1] = (byte)c[1]; px[i + 2] = (byte)c[0]; px[i + 3] = 255; }
+    public static void DrawAscii(string path, int W, int H, int dot) {
+        int cw = 4 * dot, ch = 6 * dot; bool[][] at = Atlas("Consolas", 6.5f * dot, cw, ch);
+        double[] cov = new double[Ramp.Length]; int[] ord = new int[Ramp.Length];
+        for (int i = 0; i < Ramp.Length; i++) { double s = 0; foreach (bool v in at[i]) if (v) s++; cov[i] = s / (cw * ch); ord[i] = i; }
+        Array.Sort((double[])cov.Clone(), ord); double top = cov[ord[ord.Length - 1]];
+        int[,] m = Bayer(4), m8 = Bayer(8); double k = 640.0 / W; int gw = W / cw, gh = (H + ch - 1) / ch;
+        int[] dim = { 66, 66, 69 }, mid = { 118, 118, 122 }, hi = { 240, 240, 240 }, red = { 255, 77, 90 }, redMid = { 170, 50, 60 }, redLow = { 100, 32, 39 }, dotW = { 79, 79, 79 }, dotR = { 101, 32, 36 };
+        byte[] px = new byte[W * H * 4]; for (int i = 0; i < px.Length; i += 4) { px[i] = 10; px[i + 1] = 10; px[i + 2] = 10; px[i + 3] = 255; }
+        for (int y = 0; y < H; y += dot) for (int x = 0; x < W; x += dot) {   // a faint layer of dots underneath
+            double w, r; Scene((x + dot * 0.5) * k, (y + dot * 0.5) * k, out w, out r);
+            double th = (m8[(y / dot) & 7, (x / dot) & 7] + 0.5) / 64; if (r < 0.5 && w < 0.2) th *= 0.35 + 1.9 * Hash(x / dot, y / dot + 500);
+            int[] c = null; if (r > 0.002 && r >= w * 0.6) { if (r > th) c = dotR; } else if (w * 0.9 > th) c = dotW;
+            if (c != null) for (int j = 0; j < dot; j++) for (int i = 0; i < dot; i++) Put(px, W, H, x + i, y + j, c);
+        }
+        for (int gy = 0; gy < gh; gy++) for (int gx = 0; gx < gw; gx++) {
+            double w = 0, r = 0; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) { double a, b; Scene((gx + (i + 0.5) / 4) * cw * k, (gy + (j + 0.5) / 4) * ch * k, out a, out b); w += a / 16; r += b / 16; }
+            double th = (m[gy & 3, gx & 3] + 0.5) / 16.0; bool soft = r < 0.4 && w < 0.2; if (soft) th = 0.15 * th + 0.85 * Hash(gx, gy + 500);
+            bool isRed = r > 0.002 && r >= w * 0.6; double v = isRed ? r : Math.Pow(Clamp(w), 0.9); int[] c;
+            if (isRed) { c = v > 0.42 ? red : (v > 0.13 ? redMid : redLow); v = v > 0.4 ? 0.50 + 0.46 * (v - 0.4) / 0.6 : v * 0.9; }
+            else c = v > 0.46 ? hi : (v > 0.15 ? mid : dim);
+            double want = v * top; if (soft) want *= 0.55 + 0.9 * Hash(gx + 77, gy + 900);
+            int lo = 0; while (lo + 1 < ord.Length && cov[ord[lo + 1]] <= want) lo++;
+            int pick = lo; if (lo + 1 < ord.Length) { double f = (want - cov[ord[lo]]) / Math.Max(1e-6, cov[ord[lo + 1]] - cov[ord[lo]]); if (f > th) pick = lo + 1; }
+            int idx = ord[pick]; double sx = gx * cw * k, sy = gy * ch * k;
+            if (Ramp[idx] == ' ') {   // stars, but none where the clock goes
+                double s = Hash(gx + 9000, gy + 100); bool clock = sx > 415 && sy > 80 && sy < 185;
+                if (clock || s <= 0.990 || r >= 0.03 || sy >= 235 || sy >= Ridge(sx) - 8) continue;
+                idx = Ramp.IndexOf(s > 0.9982 ? '+' : '.'); c = s > 0.9982 ? hi : mid;
+            }
+            for (int y = 0; y < ch; y++) for (int x = 0; x < cw; x++) if (at[idx][y * cw + x]) Put(px, W, H, gx * cw + x, gy * ch + y, c);
+        }
+        using (Bitmap bmp = new Bitmap(W, H, PixelFormat.Format32bppArgb)) {
+            BitmapData d = bmp.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+            Marshal.Copy(px, 0, d.Scan0, px.Length); bmp.UnlockBits(d); bmp.Save(path, ImageFormat.Png);
+        }
+    }
 }
 '@
 New-Item -ItemType Directory (Split-Path $Out) -Force | Out-Null
-[Fuji]::Draw($Out, $Width, $Height, $Dot)
+if ($Ascii) { [Fuji]::DrawAscii($Out, $Width, $Height, $Dot) } else { [Fuji]::Draw($Out, $Width, $Height, $Dot) }
 "Saved $Out"
