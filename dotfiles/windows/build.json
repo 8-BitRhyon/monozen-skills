@@ -1,0 +1,68 @@
+{
+  "captured": "2026-12-23",
+  "machine": {
+    "model": "ThinkPad P14s Gen 6 AMD",
+    "processor": "AMD Ryzen AI 7 PRO 350 with Radeon 860M",
+    "memory": "32 GB, 8 GB of it reserved for graphics",
+    "screen": "14 inch, 1920 x 1200 at 100% scale",
+    "windows": "Windows 11 Pro, build 26200"
+  },
+  "apps": [
+    { "name": "Dia", "use": "Main browser, set as the default", "get": "Official Dia installer", "appx": "TheBrowserCompany.Dia" },
+    { "name": "Claude", "use": "Assistant and coding agent", "get": "Official Claude installer", "appx": "AnthropicPBC.Claude" },
+    { "name": "Antigravity", "use": "Code editor", "get": "winget: Google.Antigravity", "path": "%LOCALAPPDATA%\\Programs\\antigravity\\Antigravity.exe" },
+    { "name": "Hex", "use": "Voice typing, hold right Alt", "get": "hex.kitlangton.com, version 3.9.1", "path": "%APPDATA%\\hex\\versions\\*\\hex.exe", "startup": "Hex" },
+    { "name": "Flow Launcher", "use": "Spotlight-style search, Alt + Space", "get": "winget: Flow-Launcher.Flow-Launcher", "path": "%LOCALAPPDATA%\\FlowLauncher\\app-*\\Flow.Launcher.exe", "startup": "Flow.Launcher" },
+    { "name": "Bloom", "use": "Island at the top of the screen: media, calendar, Pomodoro, volume", "get": "github.com/little-systems/bloom, 3.11.0 with two local fixes", "path": "%LOCALAPPDATA%\\bloom\\bloom.exe", "startup": "bloom" },
+    { "name": "Windhawk", "use": "Runs every look and motion mod", "get": "winget: RamenSoftware.Windhawk", "path": "%ProgramFiles%\\Windhawk\\windhawk-cli.exe" },
+    { "name": "MaximizeToVirtualDesktop", "use": "Gives a full-screen app its own desktop", "get": "winget: Hanselman.MaximizeToVirtualDesktop, then the build in desktops/mtvd", "path": "%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages\\Hanselman.MaximizeToVirtualDesktop*\\MaximizeToVirtualDesktop.exe", "version": "0.2.1-stay-on-desktop", "startup": "MaximizeToVirtualDesktop" },
+    { "name": "Desktop pop-up", "use": "Wordless pop-up when you change desktop", "get": "Built from desktops/desktop-popup.cs", "path": "%USERPROFILE%\\.config\\workspace\\Desktop pop-up.exe", "startup": "DesktopPopUp" },
+    { "name": "Open workspace", "use": "Puts Dia, Antigravity and Claude each on their own desktop", "get": "desktops/open-workspace.ps1 plus a Start menu shortcut", "path": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Open workspace.lnk" },
+    { "name": "Windows Terminal", "use": "Terminal, fuji colors with a blurred background", "get": "Comes with Windows", "appx": "Microsoft.WindowsTerminal" },
+    { "name": "Lenovo Commercial Vantage", "use": "Holds the battery between 75% and 80%", "get": "Comes with the laptop", "appx": "E046963F.LenovoSettingsforEnterprise" }
+  ],
+  "startupOff": ["MicrosoftEdgeAutoLaunch_*"],
+  "font": "Inter",
+  "scale": 100,
+  "settings": [
+    { "why": "Dark mode for apps", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "AppsUseLightTheme", "value": 0 },
+    { "why": "Dark mode for Windows", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "SystemUsesLightTheme", "value": 0 },
+    { "why": "Transparency, needed for the glass", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "value": 1 },
+    { "why": "Red accent, #FF4D5A stored as ABGR", "path": "HKCU:\\Software\\Microsoft\\Windows\\DWM", "name": "AccentColor", "hex": "FF5A4DFF" },
+    { "why": "No search box in the dock", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "SearchboxTaskbarMode", "value": 0 },
+    { "why": "No Task View button in the dock", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowTaskViewButton", "value": 0 },
+    { "why": "No Widgets button in the dock", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarDa", "value": 0 },
+    { "why": "No recommendations in Start", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Start_IrisRecommendations", "value": 0 },
+    { "why": "Empty desktop, icons hidden", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideIcons", "value": 1 },
+    { "why": "Show file types", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "value": 0 },
+    { "why": "Tighter rows in File Explorer", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "UseCompactMode", "value": 1 },
+    { "why": "No cloud ads in File Explorer", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSyncProviderNotifications", "value": 0 },
+    { "why": "Submenus open sooner, ms", "path": "HKCU:\\Control Panel\\Desktop", "name": "MenuShowDelay", "value": "60" },
+    { "why": "Tooltips show sooner, ms", "path": "HKCU:\\Control Panel\\Mouse", "name": "MouseHoverTime", "value": "150" },
+    { "why": "Three-finger swipe changes desktop", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PrecisionTouchPad", "name": "ThreeFingerSlideEnabled", "value": 2 },
+    { "why": "Dock apps come from look/dock-apps.xml", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer", "name": "LockedStartLayout", "value": 1 },
+    { "why": "No Widgets running in the background", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "value": 0 },
+    { "why": "Recall snapshots off", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableAIDataAnalysis", "value": 1 },
+    { "why": "Click to Do off", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "value": 1 }
+  ],
+  "servicesOff": ["WSAIFabricSvc"],
+  "fullScreenTool": { "ShowSwitchPopup": false },
+  "bloom": {
+    "bloom-dock-enabled": "false",
+    "bloom-notch-mode": "peek",
+    "bloom-calendar-enabled": "true",
+    "bloom-weather-enabled": "false",
+    "bloom-auto-update": "false",
+    "bloom-corners-enabled": "false",
+    "bloom-theme-mode": "dark"
+  },
+  "flow": {
+    "Hotkey": "Alt + Space",
+    "ColorScheme": "Dark",
+    "QueryBoxFont": "Inter",
+    "ResultFont": "Inter",
+    "WindowSize": 680,
+    "MaxResultsToShow": 6,
+    "AutoUpdates": false
+  }
+}
