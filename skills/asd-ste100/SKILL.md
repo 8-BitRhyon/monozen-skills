@@ -58,10 +58,10 @@ For the complete word replacement dictionary and grammar rules, see [references/
 
 ## Verification
 
-Run the bundled Python linter on any target Markdown file:
+Run the bundled Python linter on any target Markdown file. `<skill-dir>` is the folder that contains this file. On Windows, use `py -3` if `python3` is not available:
 
 ```bash
-python3 skills/asd-ste100/scripts/lint_ste100.py <target-file.md>
+python3 <skill-dir>/scripts/lint_ste100.py <target-file.md>
 ```
 
 The linter validates:

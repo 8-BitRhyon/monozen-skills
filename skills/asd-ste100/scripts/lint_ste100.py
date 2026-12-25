@@ -134,4 +134,7 @@ def main():
     sys.exit(0 if all_passed else 1)
 
 if __name__ == "__main__":
+    # Windows can default to cp1252, which cannot print the result marks.
+    if sys.stdout:
+        sys.stdout.reconfigure(encoding="utf-8")
     main()

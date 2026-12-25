@@ -11,7 +11,7 @@ This repository is the canonical registry of executable agent skills. Skills are
 - **Evidence over hope.** "Seems right is not done." Every change ends with verification: tests, lint, typecheck, or real-browser DevTools observation.
 - **Read before you write.** Never edit a file you have not read. Never guess names, signatures, or structures.
 - **One logical change per commit.** No drive-by refactoring. Small diffs that can be bisected.
-- **Write failing tests first.** TDD prove-it cycle: red, green, refactor, verify.
+- **Match tests to risk.** Reproduce a bug before you fix it. High-risk behavior starts with a failing test. Lower-risk work needs the lightest check that proves it. `test-driven-dev` owns the levels.
 - **Token-aware output.** Prefer token-efficient formats (TOON, truncated tables, minimal fields). Keep skill prompts and tool output lean.
 - **Cache-friendly sessions (prompt caching).** Provider caches (Anthropic 90% cheaper reads, Gemini 75%, OpenAI 50%) hit only on a byte-stable prefix. Therefore: load docs in a FIXED order (AGENTS.md -> README.md -> skills frontmatter -> skills on demand), never reorder, never put timestamps/dynamic state in the header, freeze tool schemas mid-session. Put volatile content in tool output or the tail, never the prefix.
 - **Compaction over context growth.** When a session nears its budget, summarize history (decisions, unresolved bugs, key state) and continue with the summary + most recent work, rather than growing the window. Sub-agents return distilled 1-2k summaries, not raw transcripts.

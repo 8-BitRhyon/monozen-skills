@@ -46,7 +46,7 @@ All skills, federated via `npx skills add 8-BitRhyon/monozen-skills` (catalog + 
 |---|---|
 | `new-project` | Bootstrap any project: scaffold, AGENTS.md, .gitignore, CI, first commit |
 | `project-constitution` | Existing-repo AGENTS.md plus a behavior-level verification feature map |
-| `test-driven-dev` | Universal TDD: red -> green -> refactor -> runtime proof |
+| `test-driven-dev` | Risk-matched testing: pick a level, reproduce bugs first, test-first for high risk |
 | `failure-to-regression` | Bug or incident -> failing check -> root-cause fix -> durable gate and ledger |
 | `llm-as-verifier` | Probabilistic fine-grained LLM verification (Stanford + NVIDIA paper): criteria decomposition, repeated eval, pivot-tournament ranking |
 | `code-review` | Fresh-context diff review: spec, correctness, security, test proof |

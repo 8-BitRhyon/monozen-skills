@@ -29,12 +29,13 @@ treehouse status           # slots, leases, in-use state
 treehouse enter <name>     # open a subshell in an existing slot
 treehouse return <path>    # release the lease and reset the slot
 treehouse prune --yes      # delete idle, merged, clean slots
-treehouse destroy <name>   # remove a slot from the pool
+treehouse destroy <path> --yes  # remove one slot; dry run without --yes
 treehouse init             # write treehouse.toml defaults
 ```
 
 - `get --lease` prints the path on stdout; banners go to stderr.
 - A leased slot is never handed out or pruned until `return`.
+- A slot starts on a detached HEAD. Add `-b <branch>` to `get` before a worker commits.
 - `--root .` creates an in-project pool; `--base <branch>` cuts from a specific base.
 - Pool exhaustion means queue, not clone.
 

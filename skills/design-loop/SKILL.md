@@ -50,7 +50,7 @@ Score each direction 0-2:
 
 ## 4. Annotate On Localhost
 
-- Start the collector from the project root: `node ~/.agents/skills/design-loop/scripts/collector.mjs --file .design/annotations.jsonl`.
+- Start the collector from the project root: `node <skill-dir>/scripts/collector.mjs --file .design/annotations.jsonl`. `<skill-dir>` is the folder that contains this file.
 - Inject the overlay with the loader in [annotation.md](references/annotation.md).
 - The user clicks an element and writes the comment. The record carries selector, fallback chain, box, text, and styles.
 - Work one severity class per round: `blocking`, then `important`, then `suggestion`.

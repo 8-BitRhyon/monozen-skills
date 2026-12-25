@@ -4,10 +4,10 @@ Click-to-comment on a live page. The overlay captures DOM context, the collector
 
 ## 1. Start The Collector
 
-From the project root:
+From the project root. `<skill-dir>` is the folder that contains `SKILL.md`:
 
 ```bash
-node ~/.agents/skills/design-loop/scripts/collector.mjs --file .design/annotations.jsonl
+node <skill-dir>/scripts/collector.mjs --file .design/annotations.jsonl
 ```
 
 It binds `127.0.0.1:4748` and writes one JSON object per line. Add `.design/` to `.gitignore`.
@@ -35,7 +35,7 @@ Toggle inspect mode with `Alt+Shift+A`. Click an element, write the comment, and
 ## 3. Prove It On The Fixture
 
 ```bash
-cd ~/.agents/skills/design-loop/templates
+cd <skill-dir>/templates
 python3 -m http.server 8788
 ```
 

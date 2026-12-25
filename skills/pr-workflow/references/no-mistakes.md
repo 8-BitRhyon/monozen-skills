@@ -19,14 +19,19 @@ git push no-mistakes feat/my-feature
 no-mistakes
 
 # Headless agent interface
+no-mistakes axi run --intent "<goal, decisions, and constraints from the user>"
+no-mistakes axi respond --action fix --findings <id1,id2>
+no-mistakes axi respond --action approve
 no-mistakes axi status
-no-mistakes axi review --accept-autofix
 ```
+
+`axi run` starts from committed work on a feature branch. It blocks until the first decision or the end of the run. Pass the full goal of the user as the intent, because the review step uses it to separate a decision from a mistake.
 
 ## Finding Classes
 
 - `auto-fix`: lint, formatting, trivial imports, type annotations. Applied automatically or with one approval.
 - `ask-user`: structural or behavioral decisions. Approve, fix, or skip explicitly.
+- `no-op`: information only. No action is necessary.
 
 ## Standards
 
