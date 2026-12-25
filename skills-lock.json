@@ -193,11 +193,11 @@
     "new-project": {
       "name": "new-project",
       "description": "Bootstrap any new software project from zero: repo creation, scaffold, constitution files (AGENTS.md, design.md, README.md), .gitignore, CI, signing, and first commit. Load whenever starting a new project or repository from scratch, for any language or stack.",
-      "tokenEstimate": 679,
+      "tokenEstimate": 682,
       "source": "8-BitRhyon/monozen-skills",
       "sourceType": "github",
       "skillPath": "skills/new-project/SKILL.md",
-      "computedHash": "1843fc0c91a72312b0b90ebaeb6b9cfa7cc96dbc7e4dc649c43c47142eaf8dba"
+      "computedHash": "c9151204c42878bfe43386f49ac1a46f72be125ab254176a2212ce559ab7eedf"
     },
     "pi-agent": {
       "name": "pi-agent",
@@ -273,12 +273,12 @@
     },
     "test-driven-dev": {
       "name": "test-driven-dev",
-      "description": "Universal test-driven development protocol for any language or stack: write failing test first (red), minimal implementation (green), refactor, verify with real runtime evidence. Load when implementing any new feature, fixing a bug, or when a repo has no test-first discipline.",
-      "tokenEstimate": 776,
+      "description": "Matches testing to risk for any language or stack. Reproduces bugs first, writes the failing test first for high-risk behavior, and proves the rest with end-to-end checks. Load when implementing a feature, fixing a bug, or deciding which tests a change needs.",
+      "tokenEstimate": 793,
       "source": "8-BitRhyon/monozen-skills",
       "sourceType": "github",
       "skillPath": "skills/test-driven-dev/SKILL.md",
-      "computedHash": "043b3dc0208ce2c4964a4f04ceb2927d7eacabb4130967d382a3cea6701abd9e"
+      "computedHash": "4f1279eb12347e888ae7105c286d3f5da20ef4838bae9d2791b9475c849b583c"
     },
     "usefulness-gate": {
       "name": "usefulness-gate",

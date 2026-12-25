@@ -72,7 +72,7 @@ skill-authoring          # Skill authoring meta-skill
 swiftui-expert-skill     # SwiftUI, Liquid Glass, and Apple platform UI
 task-decomposition       # Atomic task breakdown
 tasks-axi                # Markdown backlog manager
-test-driven-dev          # Red -> green -> refactor -> verify
+test-driven-dev          # Risk level -> matching proof, test-first for high risk
 transitions-dev          # Production CSS transitions and micro-interactions
 transitions-polish       # Motion token tuning and refinement
 turnstile-spin           # Cloudflare Turnstile setup
