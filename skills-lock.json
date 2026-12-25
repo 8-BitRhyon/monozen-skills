@@ -13,11 +13,11 @@
     "asd-ste100": {
       "name": "asd-ste100",
       "description": "Enforce ASD-STE100 (Simplified Technical English) specification rules for all technical documentation, Markdown files, and code comments with zero em dashes.",
-      "tokenEstimate": 824,
+      "tokenEstimate": 850,
       "source": "8-BitRhyon/monozen-skills",
       "sourceType": "github",
       "skillPath": "skills/asd-ste100/SKILL.md",
-      "computedHash": "faaf5caf49e3a60cfa165d1863b05516d4f5456e0409abc8e37d930dfb832f8d"
+      "computedHash": "b52e3a11cbb08cd655efe5f6ae132c74b69756cf0b5644fb8249039dc0ae0c95"
     },
     "axi": {
       "name": "axi",
@@ -58,11 +58,11 @@
     "design-loop": {
       "name": "design-loop",
       "description": "Runs a design iteration loop with cheap divergent variants, blind rubric critique, build at feel fidelity, click-to-annotate feedback on localhost, and targeted fixes. Use when a UI misses the mark or needs repeated visual iteration.",
-      "tokenEstimate": 892,
+      "tokenEstimate": 901,
       "source": "8-BitRhyon/monozen-skills",
       "sourceType": "github",
       "skillPath": "skills/design-loop/SKILL.md",
-      "computedHash": "826c272330e8496a3b1e0d1427bdb661b8bc6a789c96465b00a2361cf1678f0c"
+      "computedHash": "35250850c6329f4cda0a0c746ae837e2d3cba1fe355aa82335cd3a36795a39e9"
     },
     "design-research": {
       "name": "design-research",
