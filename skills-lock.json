@@ -94,11 +94,11 @@
     "git-worktree": {
       "name": "git-worktree",
       "description": "Creates, leases, and cleans up isolated git worktrees so parallel agent tasks never share a working tree. Covers git worktree basics, treehouse 3.x pools, pi-worktree, merge back, and cleanup. Use before spawning parallel subagents or parallelizing work.",
-      "tokenEstimate": 803,
+      "tokenEstimate": 829,
       "source": "8-BitRhyon/monozen-skills",
       "sourceType": "github",
       "skillPath": "skills/git-worktree/SKILL.md",
-      "computedHash": "99c6f388d9fff4d9fce926a4c76919f09645fd988d93cc02d9bcb9013f70bbc6"
+      "computedHash": "f876e4ae23d9228460849b52453ca57da2549c3fff859efcd889e3cdcd924fc8"
     },
     "grill-me": {
       "name": "grill-me",
